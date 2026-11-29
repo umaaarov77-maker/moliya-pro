@@ -210,50 +210,20 @@
         </p>
       </div>
 
-      <!-- Stacked Halora Cards -->
-      <div class="card-stack" id="cardStack">
-        <div id="cardSavings" class="halora-card halora-card-back px-4 py-3 flex justify-between items-start">
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-base tracking-tight">umarov</span>
-            <span class="text-xs font-medium opacity-70">Jamg'arma</span>
+      <!-- Oylik Moliyaviy Chart (Kartalar o'rniga) -->
+      <div class="glass-panel rounded-3xl p-4 border border-white/15 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-semibold text-white">Kunlik moliya grafigi</p>
+            <p id="homeChartSubtitle" class="text-[11px] text-white/60">Bu oy: kunlar bo'yicha summa</p>
           </div>
-          <div class="flex items-center gap-2">
-            <span id="savingsCardAmount" class="text-xs font-bold opacity-85">3 500 000</span>
-            <i data-lucide="wifi" class="w-4 h-4 rotate-90 opacity-65"></i>
-          </div>
-        </div>
-
-        <div id="cardDebts" class="halora-card halora-card-mid px-4 py-3 flex justify-between items-start">
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-base tracking-tight">umarov</span>
-            <span class="text-xs font-medium text-white/80">Qarzlar balansi</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <span id="debtCardNet" class="text-xs font-bold text-white/95">0</span>
-            <i data-lucide="wifi" class="w-4 h-4 rotate-90 text-white/75"></i>
+          <div class="flex gap-1.5">
+            <button type="button" data-home-chart-month="this" class="home-chart-month-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-violet-600 text-white">Bu oy</button>
+            <button type="button" data-home-chart-month="last" class="home-chart-month-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/10 text-white/75">O'tgan oy</button>
           </div>
         </div>
-
-        <div id="cardEveryday" class="halora-card halora-card-front p-4 flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-lg tracking-tight drop-shadow-sm">umarov</span>
-              <span class="text-xs font-medium text-white/85">Asosiy</span>
-            </div>
-            <i data-lucide="wifi" class="w-4 h-4 rotate-90 text-white/85"></i>
-          </div>
-
-          <div class="my-1">
-            <div class="chip-emv"></div>
-          </div>
-
-          <div class="flex items-end justify-between text-xs">
-            <div>
-              <p class="font-mono tracking-widest text-white/90 text-sm mb-0.5">•••• 4821</p>
-              <p class="text-[11px] text-white/80 font-medium"><span id="cardOwnerName">Moliya Pro</span> <span class="ml-2 opacity-75">09/29</span></p>
-            </div>
-            <span class="text-xs font-semibold text-white/90 bg-white/15 px-2.5 py-1 rounded-full backdrop-blur-sm">UZS</span>
-          </div>
+        <div class="relative h-48">
+          <canvas id="homeMonthlyChart"></canvas>
         </div>
       </div>
 
@@ -465,8 +435,8 @@
 
       <div class="glass-panel rounded-2xl p-4 flex items-center justify-between">
         <div>
-          <p class="text-sm font-semibold">Namuna ma'lumotlarni tiklash</p>
-          <p class="text-xs text-white/60">Boshlang'ich demo yozuvlarni qaytaradi</p>
+          <p class="text-sm font-semibold">Barcha hisoblarni 0 ga tushirish</p>
+          <p class="text-xs text-white/60">Barcha balans, xarajat va qarzlarni tozalaydi</p>
         </div>
         <button id="resetDemoBtn" type="button" class="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-semibold">
           Tiklash
@@ -560,7 +530,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'umarov_moliya_state_v1';
+    const STORAGE_KEY = 'umarov_moliya_state_v2';
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
       try {
@@ -583,35 +553,15 @@
     }
 
     function createDefaultState() {
-      const thisMonth = getMonthPrefix(0);
-      const lastMonth = getMonthPrefix(-1);
       return {
         balanceHidden: false,
-        savings: 3500000,
-        tradingBalance: 2000000,
-        tradingWithdrawnTotal: 650000,
+        savings: 0,
+        tradingBalance: 0,
+        tradingWithdrawnTotal: 0,
         reminderEnabled: true,
         reminderTime: '09:00',
-        transactions: [
-          { id: 1, type: 'income', category: 'Oylik', amount: 9500000, note: 'Asosiy maosh', date: `${thisMonth}-05` },
-          { id: 2, type: 'expense', category: 'Taksi', amount: 45000, note: 'Yandex Go markazga', date: todayISO(0) },
-          { id: 3, type: 'expense', category: 'Ovqat', amount: 68000, note: 'Tushlik', date: todayISO(0) },
-          { id: 4, type: 'expense', category: 'Avtobus', amount: 4000, note: 'ATTO karta', date: todayISO(-1) },
-          { id: 5, type: 'expense', category: 'Taksi', amount: 32000, note: 'Kechki qaytish', date: todayISO(-2) },
-          { id: 6, type: 'expense', category: 'Ovqat', amount: 145000, note: 'Kechki ovqat', date: todayISO(-3) },
-          { id: 7, type: 'expense', category: 'Kommunal', amount: 280000, note: 'Elektr va internet', date: todayISO(-4) },
-          { id: 8, type: 'expense', category: 'Bozor', amount: 320000, note: 'Ro\'zg\'or xaridi', date: todayISO(-5) },
-          { id: 9, type: 'income', category: 'Oylik', amount: 8800000, note: 'O\'tgan oy maoshi', date: `${lastMonth}-05` },
-          { id: 10, type: 'expense', category: 'Taksi', amount: 185000, note: 'O\'tgan oy taksi xarajatlari', date: `${lastMonth}-12` },
-          { id: 11, type: 'expense', category: 'Avtobus', amount: 52000, note: 'O\'tgan oy avtobus', date: `${lastMonth}-15` },
-          { id: 12, type: 'expense', category: 'Ovqat', amount: 640000, note: 'O\'tgan oy ovqatlanish', date: `${lastMonth}-18` },
-          { id: 13, type: 'income', category: 'Treyddan yechish', amount: 650000, note: 'O\'tgan oy treyd foydasi', date: `${lastMonth}-24` }
-        ],
-        debts: [
-          { id: 101, debtType: 'taken', person: 'Sardor', amount: 450000, dueDate: todayISO(0), note: 'Bugun qaytarish kerak', status: 'active' },
-          { id: 102, debtType: 'given', person: 'Jasur', amount: 1200000, dueDate: todayISO(2), note: '2 kundan keyin olaman', status: 'active' },
-          { id: 103, debtType: 'taken', person: 'Dilshod', amount: 300000, dueDate: todayISO(5), note: 'Hafta oxiri', status: 'active' }
-        ]
+        transactions: [],
+        debts: []
       };
     }
 
@@ -636,6 +586,8 @@
     let currentMonthFilter = 'this';
     let currentInsightsMonth = 'this';
     let expenseChartInstance = null;
+    let homeChartInstance = null;
+    let currentHomeChartMonth = 'this';
     let toastTimer = null;
 
     const CAT_ICONS = {
@@ -674,6 +626,8 @@
       let insightsExpense = 0;
       const monthCatTotals = { Taksi: 0, Avtobus: 0, Ovqat: 0, Bozor: 0, Kommunal: 0, Boshqa: 0 };
       const insightsCatTotals = { Taksi: 0, Avtobus: 0, Ovqat: 0, Bozor: 0, Kommunal: 0, Boshqa: 0 };
+      const homeChartCatTotals = { Taksi: 0, Avtobus: 0, Ovqat: 0, Bozor: 0, Kommunal: 0, Boshqa: 0 };
+      const homeTargetMonth = getMonthPrefix(currentHomeChartMonth === 'last' ? -1 : 0);
 
       for (const tx of state.transactions) {
         const isCurrentMonth = (tx.date || '').startsWith(currentMonth);
@@ -691,6 +645,10 @@
             insightsExpense += tx.amount;
             const key = insightsCatTotals[tx.category] !== undefined ? tx.category : 'Boshqa';
             insightsCatTotals[key] += tx.amount;
+          }
+          if ((tx.date || '').startsWith(homeTargetMonth)) {
+            const key = homeChartCatTotals[tx.category] !== undefined ? tx.category : 'Boshqa';
+            homeChartCatTotals[key] += tx.amount;
           }
         }
       }
@@ -717,6 +675,7 @@
         mainBalance,
         monthNet,
         monthCatTotals,
+        homeChartCatTotals,
         insightsCatTotals,
         insightsExpense,
         monthExpense,
@@ -733,7 +692,6 @@
       const initials = fullName.split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase() || 'MP';
       document.getElementById('userAvatar').textContent = initials;
       document.getElementById('userNameLabel').textContent = fullName;
-      document.getElementById('cardOwnerName').textContent = fullName;
     }
 
     function renderAll() {
@@ -747,10 +705,9 @@
       deltaEl.innerHTML = `<span>${m.monthNet >= 0 ? '↗' : '↘'}</span><span>${state.balanceHidden ? '••••' : sign + formatUZS(m.monthNet)} bu oy</span>`;
 
       // Cards & Treyd
-      document.getElementById('savingsCardAmount').textContent = state.balanceHidden ? '••••' : Number(state.savings).toLocaleString('ru-RU');
       document.getElementById('tradeBalanceDisplay').textContent = state.balanceHidden ? '••••••••' : formatUZS(state.tradingBalance || 0);
       document.getElementById('tradeWithdrawnDisplay').textContent = state.balanceHidden ? '••••' : '+' + formatUZS(state.tradingWithdrawnTotal || 0);
-      document.getElementById('debtCardNet').textContent = state.balanceHidden ? '••••' : (m.netDebt >= 0 ? '+' : '') + Number(m.netDebt).toLocaleString('ru-RU');
+      renderHomeChart(m);
 
       // Home Category Strip
       document.getElementById('homeTaxiTotal').textContent = formatUZS(m.monthCatTotals.Taksi);
@@ -880,6 +837,115 @@
       }).join('');
     }
 
+    function renderHomeChart(m) {
+      const ctx = document.getElementById('homeMonthlyChart');
+      const sub = document.getElementById('homeChartSubtitle');
+      if (sub) {
+        sub.textContent = currentHomeChartMonth === 'last'
+          ? "O'tgan oy: kunlar bo'yicha summa"
+          : "Bu oy: kunlar bo'yicha summa";
+      }
+      if (!window.Chart || !ctx) return;
+      if (homeChartInstance) {
+        homeChartInstance.destroy();
+      }
+
+      const targetPrefix = getMonthPrefix(currentHomeChartMonth === 'last' ? -1 : 0);
+      const [yr, mo] = targetPrefix.split('-').map(Number);
+      const daysInMonth = new Date(yr, mo, 0).getDate();
+
+      const labels = [];
+      const dailyExpense = [];
+      const dailyIncome = [];
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dayStr = String(d).padStart(2, '0');
+        const fullDate = `${targetPrefix}-${dayStr}`;
+        labels.push(dayStr);
+        let exp = 0;
+        let inc = 0;
+        for (const tx of state.transactions) {
+          if (tx.date === fullDate) {
+            if (tx.type === 'expense') exp += tx.amount;
+            else inc += tx.amount;
+          }
+        }
+        dailyExpense.push(exp);
+        dailyIncome.push(inc);
+      }
+
+      const c2d = ctx.getContext('2d');
+      const gradExp = c2d.createLinearGradient(0, 0, 0, 180);
+      gradExp.addColorStop(0, 'rgba(124, 77, 255, 0.45)');
+      gradExp.addColorStop(1, 'rgba(124, 77, 255, 0.0)');
+
+      homeChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Chiqim",
+              data: dailyExpense,
+              borderColor: '#8b5cf6',
+              backgroundColor: gradExp,
+              fill: true,
+              tension: 0.35,
+              borderWidth: 2.2,
+              pointRadius: 2,
+              pointHoverRadius: 5,
+              pointBackgroundColor: '#a78bfa'
+            },
+            {
+              label: "Kirim",
+              data: dailyIncome,
+              borderColor: '#10b981',
+              backgroundColor: 'transparent',
+              fill: false,
+              tension: 0.35,
+              borderWidth: 2,
+              pointRadius: 2,
+              pointHoverRadius: 5,
+              pointBackgroundColor: '#34d399'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              display: true,
+              position: 'top',
+              align: 'end',
+              labels: { color: 'rgba(255,255,255,0.75)', boxWidth: 8, boxHeight: 8, usePointStyle: true, font: { size: 10 } }
+            },
+            tooltip: {
+              callbacks: {
+                title: (items) => `${items[0].label}-${targetPrefix.slice(5)}-${targetPrefix.slice(0, 4)}`,
+                label: (item) => `${item.dataset.label}: ${Number(item.raw || 0).toLocaleString('ru-RU')} so'm`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: 'rgba(255,255,255,0.6)', font: { size: 9 }, maxTicksLimit: 8 }
+            },
+            y: {
+              beginAtZero: true,
+              grid: { color: 'rgba(255,255,255,0.08)' },
+              ticks: {
+                color: 'rgba(255,255,255,0.55)',
+                font: { size: 9 },
+                callback: (v) => v >= 1000000 ? (v / 1000000).toFixed(1) + 'M' : (v >= 1000 ? Math.round(v / 1000) + 'k' : v)
+              }
+            }
+          }
+        }
+      });
+    }
+
     function renderInsights(m) {
       const entries = Object.entries(m.insightsCatTotals).sort((a, b) => b[1] - a[1]);
       const labels = entries.map(e => e[0]);
@@ -994,8 +1060,6 @@
 
     document.getElementById('seeAllActivityBtn').addEventListener('click', () => switchTab('activity'));
     document.getElementById('goToDebtsFromBanner').addEventListener('click', () => switchTab('debts'));
-    document.getElementById('cardDebts').addEventListener('click', () => switchTab('debts'));
-    document.getElementById('cardSavings').addEventListener('click', () => switchTab('profile'));
 
     document.getElementById('bellBtn').addEventListener('click', () => {
       const m = computeMetrics();
@@ -1083,6 +1147,17 @@
           b.className = `month-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium ${active ? 'bg-indigo-600 text-white' : 'glass-panel text-white/75'}`;
         });
         renderAll();
+      });
+    });
+
+    document.querySelectorAll('.home-chart-month-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentHomeChartMonth = btn.dataset.homeChartMonth;
+        document.querySelectorAll('.home-chart-month-btn').forEach(b => {
+          const active = b.dataset.homeChartMonth === currentHomeChartMonth;
+          b.className = `home-chart-month-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold ${active ? 'bg-violet-600 text-white' : 'bg-white/10 text-white/75'}`;
+        });
+        renderHomeChart(computeMetrics());
       });
     });
 
@@ -1182,7 +1257,7 @@
       state = createDefaultState();
       saveState();
       renderAll();
-      showToast("Demo ma'lumotlar tiklandi.");
+      showToast("Barcha hisoblar 0 ga tushirildi.");
     });
 
     renderHeaderUser();
