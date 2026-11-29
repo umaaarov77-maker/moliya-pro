@@ -1,688 +1,1191 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Moliya Pro Glass</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Umarov Moliya — Shaxsiy Moliyaviy Nazorat</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-base: #060913;
-      --card-surface: rgba(15, 23, 42, 0.65);
-      --card-border: rgba(255, 255, 255, 0.08);
-      --card-border-glow: rgba(56, 189, 248, 0.35);
-      --text-main: #f8fafc;
-      --text-dim: #94a3b8;
-      --cyan-neon: #2dd4bf;
-      --cyan-bright: #38bdf8;
-      --cyan-gradient: linear-gradient(135deg, #2dd4bf 0%, #06b6d4 50%, #3b82f6 100%);
-      --card-grad: linear-gradient(180deg, rgba(30, 41, 59, 0.5) 0%, rgba(15, 23, 42, 0.8) 100%);
-      --danger: #fb7185;
-      --warning: #fbbf24;
-      --font-mono: 'JetBrains Mono', monospace;
-      --glass-dock: rgba(11, 17, 32, 0.75);
+      --bg-base: #080713;
+      --glass-bg: rgba(255, 255, 255, 0.06);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --accent-purple: #6b4eff;
+      --accent-blue: #2d24f8;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg-base);
-      background-image: 
-        radial-gradient(ellipse at 15% 0%, rgba(45, 212, 191, 0.15) 0%, transparent 45%),
-        radial-gradient(ellipse at 85% 10%, rgba(56, 189, 248, 0.12) 0%, transparent 50%),
-        radial-gradient(ellipse at 50% 100%, rgba(15, 23, 42, 0.8) 0%, transparent 60%);
-      color: var(--text-main); min-height: 100vh; padding: 16px 14px 105px;
+      color: #ffffff;
+      min-height: 100vh;
+      overflow-x: hidden;
     }
 
-    #blockedScreen { display: none; min-height: 80vh; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-
-    /* Sahifalar (Tab views) */
-    .view-screen { display: none; animation: fadeIn 0.25s ease; }
-    .view-screen.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-
-    .dash-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    .dash-title { font-size: 20px; font-weight: 800; background: linear-gradient(180deg, #fff 30%, #94a3b8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .top-badge { display: flex; align-items: center; gap: 6px; padding: 5px 12px; background: rgba(45, 212, 191, 0.08); border: 1px solid var(--card-border-glow); border-radius: 100px; font-size: 11px; font-weight: 700; color: var(--cyan-neon); }
-
-    /* Karta dizaynlari */
-    .hero-panel {
-      position: relative; background: var(--card-grad); border: 1px solid var(--card-border); border-radius: 24px; padding: 20px 18px;
-      backdrop-filter: blur(20px); margin-bottom: 14px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
-    }
-    .balance-display { font-size: 30px; font-weight: 800; font-family: var(--font-mono); color: #fff; margin: 6px 0 14px; }
-    .balance-display span { font-size: 15px; color: var(--cyan-neon); font-family: 'Plus Jakarta Sans', sans-serif; }
-
-    .today-highlight {
-      display: flex; justify-content: space-between; align-items: center; background: rgba(251, 113, 133, 0.09);
-      border: 1px solid rgba(251, 113, 133, 0.22); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px;
-    }
-    .today-title { font-size: 12px; font-weight: 600; color: var(--danger); }
-    .today-sum { font-family: var(--font-mono); font-size: 16px; font-weight: 800; color: #fff; }
-
-    .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
-    .btn-act {
-      border: none; padding: 14px; border-radius: 16px; font-size: 13px; font-weight: 700; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; gap: 6px; transition: transform 0.15s;
-    }
-    .btn-act:active { transform: scale(0.97); }
-    .btn-cyan { background: var(--cyan-gradient); color: #04101e; box-shadow: 0 10px 25px -5px rgba(45, 212, 191, 0.4); }
-    .btn-dark { background: rgba(30, 41, 59, 0.7); color: #fff; border: 1px solid var(--card-border); }
-
-    .card-box {
-      background: var(--card-surface); border: 1px solid var(--card-border); border-radius: 22px; padding: 18px;
-      margin-bottom: 14px; backdrop-filter: blur(16px); box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-    }
-    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .head-title { font-size: 14px; font-weight: 700; }
-
-    /* Tranzaksiya qatori */
-    .tx-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.04); }
-    .tx-row:last-child { border-bottom: none; }
-    .tx-left { display: flex; align-items: center; gap: 10px; }
-    .tx-icon-pill { width: 36px; height: 36px; border-radius: 12px; background: rgba(45, 212, 191, 0.08); border: 1px solid rgba(45, 212, 191, 0.15); display: flex; align-items: center; justify-content: center; font-size: 16px; }
-    .tx-name { font-size: 13px; font-weight: 600; color: #e2e8f0; }
-    .tx-date { font-size: 10px; color: var(--text-dim); }
-    .tx-right { text-align: right; display: flex; align-items: center; gap: 8px; }
-    .tx-amt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
-    .btn-icon { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); color: var(--text-dim); border-radius: 8px; padding: 6px 9px; font-size: 11px; cursor: pointer; }
-    .btn-del { color: var(--danger); border-color: rgba(251, 113, 133, 0.2); }
-
-    /* Vaqt Filtrlari */
-    .filter-tabs { display: flex; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--card-border); border-radius: 12px; padding: 3px; gap: 3px; margin-bottom: 14px; }
-    .tab-btn { flex: 1; border: none; background: transparent; color: var(--text-dim); font-size: 11px; font-weight: 700; padding: 8px 4px; border-radius: 9px; cursor: pointer; }
-    .tab-btn.active { background: var(--cyan-neon); color: #04101e; box-shadow: 0 2px 10px rgba(45, 212, 191, 0.35); }
-
-    /* Kategoriya barlari */
-    .cat-bar-item { margin-bottom: 12px; }
-    .cat-info-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 4px; }
-    .cat-title-text { font-weight: 600; color: #e2e8f0; }
-    .cat-amount-text { font-family: var(--font-mono); font-weight: 700; color: var(--danger); }
-    .progress-track { width: 100%; height: 6px; background: rgba(255, 255, 255, 0.05); border-radius: 10px; overflow: hidden; }
-    .progress-fill { height: 100%; background: var(--cyan-neon); border-radius: 10px; transition: width 0.4s ease; }
-
-    /* Qarzlar grid */
-    .debt-stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .debt-box { background: var(--card-surface); border: 1px solid var(--card-border); border-radius: 18px; padding: 14px; }
-    .debt-box-title { font-size: 11px; color: var(--text-dim); font-weight: 600; margin-bottom: 4px; }
-    .debt-box-val { font-size: 16px; font-weight: 800; font-family: var(--font-mono); }
-
-    /* Glassmorphism Bottom Dock Navigation */
-    .glass-dock-nav {
+    .ambient-bg {
       position: fixed;
-      bottom: 18px;
-      left: 16px;
-      right: 16px;
-      height: 66px;
-      background: var(--glass-dock);
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 95% 52% at 50% -5%, rgba(49, 36, 255, 0.85) 0%, rgba(27, 20, 140, 0.45) 45%, rgba(8, 7, 19, 0) 78%),
+        radial-gradient(circle at 85% 22%, rgba(124, 58, 237, 0.32) 0%, transparent 45%),
+        linear-gradient(180deg, #0b0920 0%, #080713 55%, #06050e 100%);
+    }
+
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+    }
+
+    .glass-dock {
+      background: rgba(22, 20, 42, 0.78);
       backdrop-filter: blur(24px);
       -webkit-backdrop-filter: blur(24px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 26px;
-      display: flex;
-      align-items: center;
-      justify-content: space-around;
-      padding: 0 6px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.15);
-      z-index: 999;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
     }
 
-    .dock-btn {
-      flex: 1;
-      height: 100%;
-      background: transparent;
-      border: none;
+    /* Stacked Halora Cards */
+    .card-stack {
+      position: relative;
+      height: 246px;
+      margin-top: 12px;
+      margin-bottom: 18px;
+      perspective: 1000px;
+    }
+
+    .halora-card {
+      position: absolute;
+      left: 0;
+      right: 0;
+      margin: 0 auto;
+      border-radius: 22px;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .halora-card-back {
+      width: 88%;
+      height: 165px;
+      top: 0;
+      z-index: 1;
+      background: linear-gradient(135deg, #e7dfd0 0%, #cfc3ae 55%, #b2a692 100%);
+      color: #1e1b29;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .halora-card-mid {
+      width: 94%;
+      height: 175px;
+      top: 34px;
+      z-index: 2;
+      background: linear-gradient(135deg, #7422ff 0%, #4b14d9 52%, #2b0f9e 100%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 12px 26px rgba(31, 14, 110, 0.55);
+    }
+
+    .halora-card-front {
+      width: 100%;
+      height: 178px;
+      top: 68px;
+      z-index: 3;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0) 42%),
+        radial-gradient(circle at 75% 75%, rgba(154, 128, 255, 0.6) 0%, rgba(154, 128, 255, 0) 50%),
+        linear-gradient(125deg, #686b8a 0%, #b7a9a8 28%, #7d96b8 54%, #6a56a8 78%, #3a3456 100%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 20px 38px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+    }
+
+    .halora-card-front:active {
+      transform: scale(0.985);
+    }
+
+    .chip-emv {
+      width: 34px;
+      height: 25px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #f8f6f2 0%, #d4cec3 100%);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      opacity: 0.92;
+    }
+
+    .action-btn-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 9999px;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      color: var(--text-dim);
-      font-size: 10px;
-      font-weight: 600;
-      cursor: pointer;
-      position: relative;
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: transform 0.18s ease, background 0.2s ease;
     }
 
-    .dock-btn .dock-icon {
-      font-size: 18px;
-      transition: transform 0.2s ease;
+    .action-btn-circle:active {
+      transform: scale(0.92);
     }
 
-    .dock-btn.active {
-      color: #fff;
+    .action-primary {
+      background: linear-gradient(145deg, #7f4dff 0%, #5627e5 100%);
+      box-shadow: 0 8px 20px rgba(102, 51, 255, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.24);
     }
 
-    .dock-btn.active .dock-icon {
-      transform: translateY(-2px);
-      filter: drop-shadow(0 0 10px rgba(45, 212, 191, 0.8));
+    .action-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.13);
     }
 
-    .dock-btn.active::after {
-      content: '';
-      position: absolute;
-      bottom: 8px;
-      width: 14px;
-      height: 3px;
-      border-radius: 6px;
-      background: var(--cyan-neon);
-      box-shadow: 0 0 10px var(--cyan-neon);
+    .nav-pill-active {
+      background: linear-gradient(145deg, #7444ff 0%, #5428dc 100%);
+      box-shadow: 0 6px 16px rgba(104, 58, 255, 0.45);
+      color: #ffffff;
     }
 
-    /* Modal */
-    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(12px); z-index: 1000; align-items: flex-end; }
-    .modal-sheet { background: #090e1a; border-top: 1px solid var(--card-border-glow); border-radius: 26px 26px 0 0; width: 100%; padding: 22px 18px 34px; max-height: 90vh; overflow-y: auto; }
-    .input-box { width: 100%; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 12px; color: #fff; font-size: 15px; outline: none; margin-bottom: 12px; }
-    .chips-group { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-    .chip-item { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 600; color: #94a3b8; cursor: pointer; }
-    .chip-item.active { background: var(--cyan-neon); color: #04101e; border-color: transparent; }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
   </style>
 </head>
-<body>
+<body class="antialiased selection:bg-violet-500/30">
+  <div class="ambient-bg"></div>
 
-  <div id="blockedScreen">
-    <h3 style="font-size: 18px; margin-bottom: 6px;">Kirish Cheklangan 🔒</h3>
-  </div>
+  <div class="relative z-10 mx-auto max-w-[430px] min-h-screen pb-28 px-4 pt-4">
+    <!-- Top Header -->
+    <header class="flex items-center justify-between mb-5">
+      <div class="flex items-center gap-3">
+        <div id="userAvatar" class="w-10 h-10 rounded-full glass-panel flex items-center justify-center font-bold text-sm tracking-wide text-white border border-white/25">
+          AM
+        </div>
+        <div>
+          <p class="text-xs text-white/65 leading-tight" id="greetingLabel">Xayrli kun</p>
+          <p class="text-sm font-semibold text-white leading-tight" id="userNameLabel">Foydalanuvchi</p>
+        </div>
+      </div>
 
-  <div id="appContent">
-    <div class="dash-nav">
+      <button id="bellBtn" type="button" class="relative w-10 h-10 rounded-full glass-panel flex items-center justify-center text-white/90 hover:bg-white/15 transition">
+        <i data-lucide="bell" class="w-5 h-5"></i>
+        <span id="bellBadge" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-[10px] font-bold flex items-center justify-center border border-[#0b0920]">0</span>
+      </button>
+    </header>
+
+    <!-- VIEW: ASOSIY (HOME) -->
+    <section id="view-home" class="space-y-5">
+      <!-- Total Balance -->
       <div>
-        <div class="dash-title" id="screenHeaderTitle">Moliya Pro</div>
-        <div style="font-size: 11px; color: var(--text-dim);" id="screenHeaderSub">Shaxsiy Boshqaruv & Glassy UI</div>
-      </div>
-      <div class="top-badge" id="userPill">Live Pro</div>
-    </div>
-
-    <!-- 1-OYNA: ASOSIY DASHBOARD -->
-    <div id="screenDashboard" class="view-screen active">
-      <div class="hero-panel">
-        <div style="font-size: 11px; color: var(--text-dim); text-transform: uppercase; font-weight: 700;">Sof Mablag'</div>
-        <div class="balance-display" id="totalBalanceVal">0 <span>UZS</span></div>
-
-        <div class="today-highlight">
-          <div class="today-title">🔥 Bugungi sarf:</div>
-          <div class="today-sum" id="todayExpenseVal">-0 UZS</div>
+        <div class="flex items-center gap-2 text-xs text-white/70 mb-1">
+          <span>Umumiy balans</span>
+          <button id="toggleBalanceBtn" type="button" class="text-white/65 hover:text-white transition" aria-label="Balansni yashirish">
+            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+          </button>
         </div>
+        <div class="flex items-baseline gap-1.5">
+          <h1 id="totalBalanceDisplay" class="text-4xl font-bold tracking-tight text-white">0 so'm</h1>
+        </div>
+        <p id="monthlyDeltaDisplay" class="text-xs font-medium text-emerald-400 mt-1.5 flex items-center gap-1">
+          <span>↗</span>
+          <span>+0 so'm bu oy</span>
+        </p>
       </div>
 
-      <div class="action-row">
-        <button class="btn-act btn-cyan" onclick="openInput('income')">＋ Kirim</button>
-        <button class="btn-act btn-dark" onclick="openInput('expense')">− Chiqim</button>
-      </div>
+      <!-- Stacked Halora Cards -->
+      <div class="card-stack" id="cardStack">
+        <div id="cardSavings" class="halora-card halora-card-back px-4 py-3 flex justify-between items-start">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-base tracking-tight">umarov</span>
+            <span class="text-xs font-medium opacity-70">Jamg'arma</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="savingsCardAmount" class="text-xs font-bold opacity-85">3 500 000</span>
+            <i data-lucide="wifi" class="w-4 h-4 rotate-90 opacity-65"></i>
+          </div>
+        </div>
 
-      <div class="card-box">
-        <div class="card-head">
-          <span class="head-title">Tezkor Ko'rinish</span>
-          <span style="font-size: 11px; color: var(--cyan-neon); cursor: pointer;" onclick="switchScreen('history')">Barchasi →</span>
+        <div id="cardDebts" class="halora-card halora-card-mid px-4 py-3 flex justify-between items-start">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-base tracking-tight">umarov</span>
+            <span class="text-xs font-medium text-white/80">Qarzlar balansi</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="debtCardNet" class="text-xs font-bold text-white/95">0</span>
+            <i data-lucide="wifi" class="w-4 h-4 rotate-90 text-white/75"></i>
+          </div>
         </div>
-        <div id="recentTxList">
-          <p style="text-align: center; color: var(--text-dim); font-size: 12px; padding: 12px;">Hozircha amallar yo'q</p>
-        </div>
-      </div>
-    </div>
 
-    <!-- 2-OYNA: ANALITIKA -->
-    <div id="screenAnalytics" class="view-screen">
-      <div class="filter-tabs">
-        <button class="tab-btn active" onclick="setPeriod('month')">Shu oy (30 k)</button>
-        <button class="tab-btn" onclick="setPeriod('week')">Haftalik (7 k)</button>
-        <button class="tab-btn" onclick="setPeriod('today')">Bugun</button>
-        <button class="tab-btn" onclick="setPeriod('all')">Barchasi</button>
-      </div>
+        <div id="cardEveryday" class="halora-card halora-card-front p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-lg tracking-tight drop-shadow-sm">umarov</span>
+              <span class="text-xs font-medium text-white/85">Asosiy</span>
+            </div>
+            <i data-lucide="wifi" class="w-4 h-4 rotate-90 text-white/85"></i>
+          </div>
 
-      <div class="card-box">
-        <div class="card-head">
-          <span class="head-title">Yo'nalishlar Bo'yicha Tahlil</span>
-          <span style="font-size: 11px; color: var(--danger);" id="periodExpTotal">-0 UZS</span>
-        </div>
-        <div id="categoryBreakdownList">
-          <p style="text-align: center; color: var(--text-dim); font-size: 12px; padding: 10px;">Xarajatlar mavjud emas</p>
-        </div>
-      </div>
+          <div class="my-1">
+            <div class="chip-emv"></div>
+          </div>
 
-      <div class="card-box">
-        <div class="card-head">
-          <span class="head-title">Ulushlar Diagrammasi</span>
-          <span style="font-size: 11px; color: var(--cyan-neon);">Chart.js</span>
-        </div>
-        <div style="position: relative; height: 210px; width: 100%;">
-          <canvas id="financeChart"></canvas>
-        </div>
-      </div>
-    </div>
-
-    <!-- 3-OYNA: QARZLAR & NASIYA -->
-    <div id="screenDebts" class="view-screen">
-      <div class="debt-stat-grid">
-        <div class="debt-box">
-          <div class="debt-box-title">🤝 Qaytarishlari kerak:</div>
-          <div class="debt-box-val" style="color: var(--cyan-neon);" id="debtGivenTotal">0 UZS</div>
-        </div>
-        <div class="debt-box">
-          <div class="debt-box-title">⚠️ Qaytarishim kerak:</div>
-          <div class="debt-box-val" style="color: var(--warning);" id="debtTakenTotal">0 UZS</div>
+          <div class="flex items-end justify-between text-xs">
+            <div>
+              <p class="font-mono tracking-widest text-white/90 text-sm mb-0.5">•••• 4821</p>
+              <p class="text-[11px] text-white/80 font-medium"><span id="cardOwnerName">Moliya Pro</span> <span class="ml-2 opacity-75">09/29</span></p>
+            </div>
+            <span class="text-xs font-semibold text-white/90 bg-white/15 px-2.5 py-1 rounded-full backdrop-blur-sm">UZS</span>
+          </div>
         </div>
       </div>
 
-      <div class="card-box">
-        <div class="card-head">
-          <span class="head-title">Qarz Amallari & Muddatlar</span>
-          <span style="font-size: 11px; color: var(--cyan-neon);">Eslatmalar faol</span>
-        </div>
-        <div id="debtTxList">
-          <p style="text-align: center; color: var(--text-dim); font-size: 12px; padding: 12px;">Qarz yozuvlari yo'q</p>
+      <!-- 4 Quick Action Buttons -->
+      <div class="grid grid-cols-4 gap-2 pt-1">
+        <button type="button" data-open-modal="expense" class="flex flex-col items-center gap-1.5 group">
+          <span class="action-btn-circle action-primary text-white">
+            <i data-lucide="arrow-up-right" class="w-5 h-5"></i>
+          </span>
+          <span class="text-[11px] font-medium text-white/85">Chiqim</span>
+        </button>
+
+        <button type="button" data-open-modal="debt-taken" class="flex flex-col items-center gap-1.5 group">
+          <span class="action-btn-circle action-secondary text-white">
+            <i data-lucide="arrow-down-left" class="w-5 h-5"></i>
+          </span>
+          <span class="text-[11px] font-medium text-white/85">Qarz oldim</span>
+        </button>
+
+        <button type="button" data-open-modal="income" class="flex flex-col items-center gap-1.5 group">
+          <span class="action-btn-circle action-secondary text-white">
+            <i data-lucide="plus" class="w-5 h-5"></i>
+          </span>
+          <span class="text-[11px] font-medium text-white/85">Kirim</span>
+        </button>
+
+        <button type="button" data-open-modal="debt-given" class="flex flex-col items-center gap-1.5 group">
+          <span class="action-btn-circle action-secondary text-white">
+            <i data-lucide="handshake" class="w-5 h-5"></i>
+          </span>
+          <span class="text-[11px] font-medium text-white/85">Qarz berdim</span>
+        </button>
+      </div>
+
+      <!-- Proactive Debt Reminder Banner -->
+      <div id="todayReminderBanner" class="hidden glass-panel rounded-2xl p-3.5 border border-amber-400/35 bg-amber-500/10">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-start gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="alarm-clock" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-amber-200">Bugungi qarz eslatmasi</p>
+              <p id="todayReminderText" class="text-xs text-white/85 mt-0.5 leading-relaxed"></p>
+            </div>
+          </div>
+          <button id="goToDebtsFromBanner" type="button" class="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-amber-400/20 text-amber-200 hover:bg-amber-400/30 shrink-0">
+            Ko'rish
+          </button>
         </div>
       </div>
-    </div>
 
-    <!-- 4-OYNA: KUNBAY TARIX -->
-    <div id="screenHistory" class="view-screen">
-      <div class="filter-tabs">
-        <button class="tab-btn active" onclick="setDayFilter('today')">Bugun</button>
-        <button class="tab-btn" onclick="setDayFilter('yesterday')">Kecha</button>
-        <button class="tab-btn" onclick="setDayFilter('before')">Avvalgi</button>
-        <button class="tab-btn" onclick="setDayFilter('all')">Hammasi</button>
-      </div>
-
-      <div class="card-box">
-        <div class="card-head">
-          <span class="head-title">Kunlik Yozuvlar</span>
-          <span style="font-size: 11px; color: var(--cyan-neon); font-weight: 700;" id="daySumPreview">0 UZS</span>
+      <!-- Mini Monthly Category Summary Strip -->
+      <div class="grid grid-cols-3 gap-2">
+        <div class="glass-panel rounded-2xl p-3">
+          <p class="text-[11px] text-white/60">🚕 Taksi (oy)</p>
+          <p id="homeTaxiTotal" class="text-xs font-bold text-white mt-1">0 so'm</p>
         </div>
-        <div id="dayTxList">
-          <p style="text-align: center; color: var(--text-dim); font-size: 12px; padding: 12px;">Ma'lumot topilmadi</p>
+        <div class="glass-panel rounded-2xl p-3">
+          <p class="text-[11px] text-white/60">🚌 Avtobus (oy)</p>
+          <p id="homeBusTotal" class="text-xs font-bold text-white mt-1">0 so'm</p>
+        </div>
+        <div class="glass-panel rounded-2xl p-3">
+          <p class="text-[11px] text-white/60">🍽️ Ovqat (oy)</p>
+          <p id="homeFoodTotal" class="text-xs font-bold text-white mt-1">0 so'm</p>
         </div>
       </div>
-    </div>
 
-    <!-- Paski Glassmorphism Dock Navigatsiya -->
-    <div class="glass-dock-nav">
-      <button class="dock-btn active" onclick="switchScreen('dashboard')">
-        <span class="dock-icon">📊</span>
-        <span>Asosiy</span>
-      </button>
-      <button class="dock-btn" onclick="switchScreen('analytics')">
-        <span class="dock-icon">📈</span>
-        <span>Analitika</span>
-      </button>
-      <button class="dock-btn" onclick="switchScreen('debts')">
-        <span class="dock-icon">🤝</span>
-        <span>Qarzlar</span>
-      </button>
-      <button class="dock-btn" onclick="switchScreen('history')">
-        <span class="dock-icon">🕒</span>
-        <span>Tarix</span>
-      </button>
+      <!-- Treyd Balansi va Pul Yechish Karti -->
+      <div class="glass-panel rounded-2xl p-3.5 border border-indigo-400/25 bg-indigo-500/10 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-[11px] text-indigo-200/80 font-medium">📈 Treyd uchun ajratilgan balans</p>
+            <p id="tradeBalanceDisplay" class="text-lg font-bold text-white mt-0.5">0 so'm</p>
+          </div>
+          <div class="text-right">
+            <p class="text-[10px] text-white/55">Treyddan yechilgan</p>
+            <p id="tradeWithdrawnDisplay" class="text-xs font-bold text-emerald-400 mt-0.5">+0 so'm</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-open-modal="trade-allocate" class="py-2 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/40 border border-indigo-400/30 text-xs font-semibold text-indigo-100 transition">
+            ➕ Balans ajratish
+          </button>
+          <button type="button" data-open-modal="trade-withdraw" class="py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/30 text-xs font-semibold text-emerald-200 transition">
+            💸 Pul yechish
+          </button>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div>
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-sm font-semibold text-white">So'nggi amallar</h2>
+          <button id="seeAllActivityBtn" type="button" class="text-xs font-medium text-violet-300 hover:text-violet-200">Barchasi</button>
+        </div>
+        <div id="recentActivityList" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- VIEW: QARZLAR (DEBTS) -->
+    <section id="view-debts" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold">Qarzlar nazorati</h2>
+        <button type="button" data-open-modal="debt-taken" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 transition">
+          + Qarz qo'shish
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="glass-panel rounded-2xl p-3.5 border-rose-500/25">
+          <p class="text-[11px] text-white/65">Mening qarzim (oldim)</p>
+          <p id="debtTakenTotal" class="text-base font-bold text-rose-400 mt-1">0 so'm</p>
+        </div>
+        <div class="glass-panel rounded-2xl p-3.5 border-emerald-500/25">
+          <p class="text-[11px] text-white/65">Menga berishadi (berdim)</p>
+          <p id="debtGivenTotal" class="text-base font-bold text-emerald-400 mt-1">0 so'm</p>
+        </div>
+      </div>
+
+      <div class="flex gap-2 overflow-x-auto no-scrollbar">
+        <button type="button" data-debt-filter="all" class="debt-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-violet-600 text-white">Barchasi</button>
+        <button type="button" data-debt-filter="taken" class="debt-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium glass-panel text-white/75">Qarz oldim</button>
+        <button type="button" data-debt-filter="given" class="debt-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium glass-panel text-white/75">Qarz berdim</button>
+      </div>
+
+      <div id="debtsListContainer" class="space-y-2.5"></div>
+    </section>
+
+    <!-- VIEW: AMALLAR (ACTIVITY) -->
+    <section id="view-activity" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold">Barcha amallar</h2>
+        <button type="button" data-open-modal="expense" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 transition">
+          + Chiqim
+        </button>
+      </div>
+
+      <div class="flex gap-2">
+        <button type="button" data-month-filter="this" class="month-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-indigo-600 text-white">Bu oy</button>
+        <button type="button" data-month-filter="last" class="month-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium glass-panel text-white/75">O'tgan oy</button>
+        <button type="button" data-month-filter="all" class="month-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium glass-panel text-white/75">Barchasi</button>
+      </div>
+
+      <div class="flex gap-2 overflow-x-auto no-scrollbar" id="categoryFilterRow">
+        <button type="button" data-cat-filter="all" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-violet-600 text-white shrink-0">Barchasi</button>
+        <button type="button" data-cat-filter="Taksi" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium glass-panel text-white/75 shrink-0">🚕 Taksi</button>
+        <button type="button" data-cat-filter="Avtobus" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium glass-panel text-white/75 shrink-0">🚌 Avtobus</button>
+        <button type="button" data-cat-filter="Ovqat" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium glass-panel text-white/75 shrink-0">🍽️ Ovqat</button>
+        <button type="button" data-cat-filter="Bozor" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium glass-panel text-white/75 shrink-0">🛍️ Bozor</button>
+        <button type="button" data-cat-filter="Kommunal" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium glass-panel text-white/75 shrink-0">💡 Kommunal</button>
+      </div>
+
+      <div id="allActivityContainer" class="space-y-2"></div>
+    </section>
+
+    <!-- VIEW: TAHLIL (INSIGHTS) -->
+    <section id="view-insights" class="hidden space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-bold">Oylik xarajatlar tahlili</h2>
+          <p class="text-xs text-white/60">Taksi, avtobus, ovqat va boshqa toifalar</p>
+        </div>
+        <div class="flex gap-1.5 shrink-0">
+          <button type="button" data-insights-month="this" class="insights-month-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white">Bu oy</button>
+          <button type="button" data-insights-month="last" class="insights-month-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold glass-panel text-white/75">O'tgan oy</button>
+        </div>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-4">
+        <div class="relative h-60">
+          <canvas id="expenseChart"></canvas>
+        </div>
+      </div>
+
+      <div id="categoryBreakdownList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- VIEW: PROFIL & ESLATMALAR -->
+    <section id="view-profile" class="hidden space-y-4">
+      <h2 class="text-lg font-bold">Sozlamalar va Eslatmalar</h2>
+
+      <div class="glass-panel rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-semibold">Kunlik qarz eslatmasi</p>
+            <p class="text-xs text-white/60">Qarz qaytarish/olish kuni kelganda bot xabar beradi</p>
+          </div>
+          <input id="reminderToggle" type="checkbox" checked class="w-5 h-5 accent-violet-500 cursor-pointer" />
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-white/10">
+          <label for="reminderTimeInput" class="text-xs text-white/75">Xabar yuborish vaqti</label>
+          <input id="reminderTimeInput" type="time" value="09:00" class="bg-white/10 border border-white/15 rounded-lg px-2.5 py-1 text-xs text-white" />
+        </div>
+
+        <button id="testNotificationBtn" type="button" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-xs font-semibold transition">
+          🔔 Bugungi eslatmani sinab ko'rish
+        </button>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-4 space-y-2.5">
+        <p class="text-sm font-semibold">Jamg'arma kartasi balansi</p>
+        <div class="flex gap-2">
+          <input id="savingsInput" type="number" placeholder="Masalan: 3500000" class="flex-1 bg-white/10 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+          <button id="saveSavingsBtn" type="button" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold transition">Saqlash</button>
+        </div>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-4 flex items-center justify-between">
+        <div>
+          <p class="text-sm font-semibold">Namuna ma'lumotlarni tiklash</p>
+          <p class="text-xs text-white/60">Boshlang'ich demo yozuvlarni qaytaradi</p>
+        </div>
+        <button id="resetDemoBtn" type="button" class="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-semibold">
+          Tiklash
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Floating 5-Tab Bottom Navigation (Halora Style) -->
+  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-24px)] max-w-[406px] glass-dock rounded-full p-1.5 grid grid-cols-5 gap-1">
+    <button type="button" data-tab="home" class="nav-tab-btn nav-pill-active rounded-full py-2 flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition">
+      <i data-lucide="home" class="w-4 h-4"></i>
+      <span>Asosiy</span>
+    </button>
+    <button type="button" data-tab="debts" class="nav-tab-btn rounded-full py-2 flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-white/65 hover:text-white transition">
+      <i data-lucide="credit-card" class="w-4 h-4"></i>
+      <span>Qarzlar</span>
+    </button>
+    <button type="button" data-tab="activity" class="nav-tab-btn rounded-full py-2 flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-white/65 hover:text-white transition">
+      <i data-lucide="list" class="w-4 h-4"></i>
+      <span>Amallar</span>
+    </button>
+    <button type="button" data-tab="insights" class="nav-tab-btn rounded-full py-2 flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-white/65 hover:text-white transition">
+      <i data-lucide="pie-chart" class="w-4 h-4"></i>
+      <span>Tahlil</span>
+    </button>
+    <button type="button" data-tab="profile" class="nav-tab-btn rounded-full py-2 flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-white/65 hover:text-white transition">
+      <i data-lucide="user" class="w-4 h-4"></i>
+      <span>Profil</span>
+    </button>
+  </nav>
+
+  <!-- Universal Add Modal (Expense / Income / Debt) -->
+  <div id="actionModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="w-full max-w-[410px] glass-dock rounded-3xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="modalTitle" class="text-base font-bold text-white">Yangi yozuv</h3>
+        <button id="closeModalBtn" type="button" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white/80">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="modalForm" class="space-y-3">
+        <input type="hidden" id="modalMode" value="expense" />
+
+        <div id="personFieldWrap" class="hidden">
+          <label class="block text-xs text-white/70 mb-1" id="personLabel">Kim bilan?</label>
+          <input id="personInput" type="text" placeholder="Masalan: Sardor" class="w-full bg-white/10 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white outline-none focus:border-violet-400" />
+        </div>
+
+        <div id="categoryFieldWrap">
+          <label class="block text-xs text-white/70 mb-1">Kategoriya</label>
+          <select id="categoryInput" class="w-full bg-[#17152e] border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white outline-none focus:border-violet-400">
+            <option value="Taksi">🚕 Taksi</option>
+            <option value="Avtobus">🚌 Avtobus</option>
+            <option value="Ovqat">🍽️ Ovqat</option>
+            <option value="Bozor">🛍️ Bozor / Kiyim</option>
+            <option value="Kommunal">💡 Kommunal</option>
+            <option value="Boshqa">📦 Boshqa</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs text-white/70 mb-1">Summa (so'm)</label>
+          <input id="amountInput" type="number" min="1" required placeholder="Masalan: 35000" class="w-full bg-white/10 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white outline-none focus:border-violet-400" />
+        </div>
+
+        <div id="dueDateWrap" class="hidden">
+          <label class="block text-xs text-white/70 mb-1">Qaytarish / Olish sanasi</label>
+          <input id="dueDateInput" type="date" class="w-full bg-white/10 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white outline-none focus:border-violet-400" />
+        </div>
+
+        <div>
+          <label class="block text-xs text-white/70 mb-1">Izoh (ixtiyoriy)</label>
+          <input id="noteInput" type="text" placeholder="Qisqa izoh..." class="w-full bg-white/10 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white outline-none focus:border-violet-400" />
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl action-primary text-sm font-semibold text-white">
+          Saqlash
+        </button>
+      </form>
     </div>
   </div>
 
-  <!-- Kiritish & Tahrirlash Modali -->
-  <div class="modal-overlay" id="inputModal">
-    <div class="modal-sheet">
-      <h3 id="modalTitle" style="font-size: 16px; font-weight: 700; margin-bottom: 12px;">Amal Kiritish</h3>
-      
-      <div style="font-size: 11px; color: var(--text-dim); margin-bottom: 6px;">Summa (so'm):</div>
-      <input type="number" id="inAmt" class="input-box" placeholder="Masalan: 50000" inputmode="numeric">
-
-      <div style="font-size: 11px; color: var(--text-dim); margin-bottom: 6px;">Tezkor toifa:</div>
-      <div class="chips-group" id="chipsContainer"></div>
-
-      <div style="font-size: 11px; color: var(--text-dim); margin-bottom: 6px;">Izoh / Kimga yoki Nima uchun:</div>
-      <input type="text" id="inCat" class="input-box" placeholder="Masalan: Abet (Osh), Yandex, Ali qarz">
-
-      <div id="debtDueDateWrap" style="display: none;">
-        <div style="font-size: 11px; color: var(--warning); margin-bottom: 6px;">⏰ Qaytarish sanasi (Bot SMS eslatadi):</div>
-        <input type="date" id="inDueDate" class="input-box">
-      </div>
-
-      <button class="btn-act btn-cyan" id="saveBtn" style="width: 100%; margin-top: 4px;" onclick="saveRecord()">
-        Tasdiqlash & Saqlash
-      </button>
-      <button onclick="closeModal()" style="width: 100%; background: transparent; border: none; color: var(--text-dim); font-size: 13px; padding: 10px; margin-top: 4px; cursor: pointer;">
-        Bekor qilish
-      </button>
+  <!-- Toast Notification -->
+  <div id="toastBox" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-32px)] max-w-[390px] glass-dock rounded-2xl p-3.5 border border-violet-400/40 shadow-2xl">
+    <div class="flex items-start gap-2.5">
+      <span class="text-lg leading-none">🔔</span>
+      <p id="toastMessage" class="text-xs text-white/95 leading-relaxed"></p>
     </div>
   </div>
 
   <script>
-    const tg = window.Telegram?.WebApp;
-    if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#060913'); } catch(e) {} }
-
-    const ALLOWED_IDS = [7789172387, 8622259094];
-    const userId = tg?.initDataUnsafe?.user?.id;
-    const userName = tg?.initDataUnsafe?.user?.first_name || "Admin";
-
-    if (userId && !ALLOWED_IDS.includes(userId)) {
-      document.getElementById('appContent').style.display = 'none';
-      document.getElementById('blockedScreen').style.display = 'flex';
-    } else {
-      document.getElementById('appContent').style.display = 'block';
-      document.getElementById('blockedScreen').style.display = 'none';
-      document.getElementById('userPill').innerText = userName;
+    const STORAGE_KEY = 'umarov_moliya_state_v1';
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      try {
+        tg.ready();
+        tg.expand();
+      } catch (_) {}
     }
 
-    const EXP_CATS = ['🍽 Abet / Tushlik', '🚕 Taksi', '🛒 Oziq-ovqat', '💡 Kommunal', '🤝 Qarz berdim', '💸 Qarz qaytardim'];
-    const INC_CATS = ['💼 Oylik Maosh', '🤝 Qarz oldim', '💵 Qarz qaytdi', '📈 Savdo / Foyda'];
+    function todayISO(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return d.toISOString().slice(0, 10);
+    }
 
-    let records = JSON.parse(localStorage.getItem('moliya_data_v6') || '[]');
-    let currentMode = 'expense';
-    let editId = null;
-    let selectedDayFilter = 'today';
-    let currentPeriod = 'month';
-    let chartObj = null;
+    function getMonthPrefix(offsetMonths = 0) {
+      const d = new Date();
+      d.setDate(1);
+      d.setMonth(d.getMonth() + offsetMonths);
+      return d.toISOString().slice(0, 7);
+    }
 
-    // Pastdagi oyna almashtirgich (Dock navigation)
-    function switchScreen(screenName) {
-      document.querySelectorAll('.view-screen').forEach(el => el.classList.remove('active'));
-      document.querySelectorAll('.dock-btn').forEach(btn => btn.classList.remove('active'));
-
-      const map = {
-        'dashboard': { id: 'screenDashboard', title: 'Moliya Pro', sub: 'Asosiy Boshqaruv' },
-        'analytics': { id: 'screenAnalytics', title: 'Analitika', sub: 'Davriy Tahlillar' },
-        'debts': { id: 'screenDebts', title: 'Qarz & Nasiya', sub: 'Muddatlar va Eslatmalar' },
-        'history': { id: 'screenHistory', title: 'Kunbay Tarix', sub: 'Xarajatlar Arxivi' }
+    function createDefaultState() {
+      const thisMonth = getMonthPrefix(0);
+      const lastMonth = getMonthPrefix(-1);
+      return {
+        balanceHidden: false,
+        savings: 3500000,
+        tradingBalance: 2000000,
+        tradingWithdrawnTotal: 650000,
+        reminderEnabled: true,
+        reminderTime: '09:00',
+        transactions: [
+          { id: 1, type: 'income', category: 'Oylik', amount: 9500000, note: 'Asosiy maosh', date: `${thisMonth}-05` },
+          { id: 2, type: 'expense', category: 'Taksi', amount: 45000, note: 'Yandex Go markazga', date: todayISO(0) },
+          { id: 3, type: 'expense', category: 'Ovqat', amount: 68000, note: 'Tushlik', date: todayISO(0) },
+          { id: 4, type: 'expense', category: 'Avtobus', amount: 4000, note: 'ATTO karta', date: todayISO(-1) },
+          { id: 5, type: 'expense', category: 'Taksi', amount: 32000, note: 'Kechki qaytish', date: todayISO(-2) },
+          { id: 6, type: 'expense', category: 'Ovqat', amount: 145000, note: 'Kechki ovqat', date: todayISO(-3) },
+          { id: 7, type: 'expense', category: 'Kommunal', amount: 280000, note: 'Elektr va internet', date: todayISO(-4) },
+          { id: 8, type: 'expense', category: 'Bozor', amount: 320000, note: 'Ro\'zg\'or xaridi', date: todayISO(-5) },
+          { id: 9, type: 'income', category: 'Oylik', amount: 8800000, note: 'O\'tgan oy maoshi', date: `${lastMonth}-05` },
+          { id: 10, type: 'expense', category: 'Taksi', amount: 185000, note: 'O\'tgan oy taksi xarajatlari', date: `${lastMonth}-12` },
+          { id: 11, type: 'expense', category: 'Avtobus', amount: 52000, note: 'O\'tgan oy avtobus', date: `${lastMonth}-15` },
+          { id: 12, type: 'expense', category: 'Ovqat', amount: 640000, note: 'O\'tgan oy ovqatlanish', date: `${lastMonth}-18` },
+          { id: 13, type: 'income', category: 'Treyddan yechish', amount: 650000, note: 'O\'tgan oy treyd foydasi', date: `${lastMonth}-24` }
+        ],
+        debts: [
+          { id: 101, debtType: 'taken', person: 'Sardor', amount: 450000, dueDate: todayISO(0), note: 'Bugun qaytarish kerak', status: 'active' },
+          { id: 102, debtType: 'given', person: 'Jasur', amount: 1200000, dueDate: todayISO(2), note: '2 kundan keyin olaman', status: 'active' },
+          { id: 103, debtType: 'taken', person: 'Dilshod', amount: 300000, dueDate: todayISO(5), note: 'Hafta oxiri', status: 'active' }
+        ]
       };
-
-      document.getElementById(map[screenName].id).classList.add('active');
-      event.currentTarget.classList.add('active');
-      document.getElementById('screenHeaderTitle').innerText = map[screenName].title;
-      document.getElementById('screenHeaderSub').innerText = map[screenName].sub;
-
-      if (screenName === 'analytics') renderAnalytics();
-      if (screenName === 'debts') renderDebts();
-      if (screenName === 'history') renderDayList();
-
-      if (tg?.HapticFeedback) tg.HapticFeedback.selectionChanged();
     }
 
-    function setPeriod(p) {
-      currentPeriod = p;
-      document.querySelectorAll('#screenAnalytics .tab-btn').forEach(b => b.classList.remove('active'));
-      event.target.classList.add('active');
-      renderAnalytics();
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return createDefaultState();
     }
 
-    function setDayFilter(type) {
-      selectedDayFilter = type;
-      document.querySelectorAll('#screenHistory .tab-btn').forEach(el => el.classList.remove('active'));
-      event.target.classList.add('active');
-      renderDayList();
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
     }
 
-    function openInput(mode, idToEdit = null) {
-      currentMode = mode;
-      editId = idToEdit;
-      const title = document.getElementById('modalTitle');
-      const catsBox = document.getElementById('chipsContainer');
-      const cats = mode === 'income' ? INC_CATS : EXP_CATS;
+    let state = loadState();
+    let currentTab = 'home';
+    let currentDebtFilter = 'all';
+    let currentCatFilter = 'all';
+    let currentMonthFilter = 'this';
+    let currentInsightsMonth = 'this';
+    let expenseChartInstance = null;
+    let toastTimer = null;
 
-      catsBox.innerHTML = cats.map(c => `<div class="chip-item" onclick="selectChip('${c}')">${c}</div>`).join('');
+    const CAT_ICONS = {
+      Taksi: '🚕',
+      Avtobus: '🚌',
+      Ovqat: '🍽️',
+      Bozor: '🛍️',
+      Kommunal: '💡',
+      Oylik: '💼',
+      Kirim: '💰',
+      'Treydga ajratish': '📈',
+      'Treyddan yechish': '💸',
+      Boshqa: '📦'
+    };
 
-      if (idToEdit) {
-        const item = records.find(r => r.id === idToEdit);
-        title.innerText = "Tahrirlash";
-        document.getElementById('inAmt').value = item.amount;
-        document.getElementById('inCat').value = item.category;
-        document.getElementById('inDueDate').value = item.dueDate || '';
-        toggleDebtDate(item.category);
-      } else {
-        title.innerText = mode === 'income' ? "Kirim Kiritish" : "Xarajat Kiritish";
-        document.getElementById('inAmt').value = '';
-        document.getElementById('inCat').value = '';
-        document.getElementById('inDueDate').value = '';
-        document.getElementById('debtDueDateWrap').style.display = 'none';
-      }
-
-      document.getElementById('inputModal').style.display = 'flex';
-      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+    function formatUZS(num) {
+      return Number(num || 0).toLocaleString('ru-RU') + " so'm";
     }
 
-    function selectChip(name) {
-      document.getElementById('inCat').value = name;
-      document.querySelectorAll('.chip-item').forEach(el => el.classList.remove('active'));
-      event.target.classList.add('active');
-      toggleDebtDate(name);
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      const text = document.getElementById('toastMessage');
+      text.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 4200);
     }
 
-    function toggleDebtDate(name) {
-      document.getElementById('debtDueDateWrap').style.display = name.includes('Qarz') ? 'block' : 'none';
-    }
+    function computeMetrics() {
+      const currentMonth = getMonthPrefix(0);
+      const insightsMonth = getMonthPrefix(currentInsightsMonth === 'last' ? -1 : 0);
+      let totalIncome = 0;
+      let totalExpense = 0;
+      let monthIncome = 0;
+      let monthExpense = 0;
+      let insightsExpense = 0;
+      const monthCatTotals = { Taksi: 0, Avtobus: 0, Ovqat: 0, Bozor: 0, Kommunal: 0, Boshqa: 0 };
+      const insightsCatTotals = { Taksi: 0, Avtobus: 0, Ovqat: 0, Bozor: 0, Kommunal: 0, Boshqa: 0 };
 
-    function closeModal() {
-      document.getElementById('inputModal').style.display = 'none';
-      editId = null;
-    }
-
-    function saveRecord() {
-      const amt = parseFloat(document.getElementById('inAmt').value);
-      const cat = document.getElementById('inCat').value.trim() || (currentMode === 'income' ? 'Kirim' : 'Xarajat');
-      const dueDate = document.getElementById('inDueDate').value;
-
-      if (!amt || amt <= 0) return;
-
-      const now = new Date();
-      if (editId) {
-        const index = records.findIndex(r => r.id === editId);
-        if (index !== -1) {
-          records[index].amount = amt;
-          records[index].category = cat;
-          records[index].dueDate = dueDate;
-        }
-      } else {
-        records.unshift({
-          id: Date.now(),
-          type: currentMode,
-          amount: amt,
-          category: cat,
-          dueDate: dueDate || null,
-          timestamp: now.getTime(),
-          dateKey: now.toISOString().split('T')[0],
-          date: now.toLocaleDateString('uz-UZ', { day: '2-digit', month: 'short' }),
-          time: now.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' })
-        });
-
-        if (dueDate && tg) {
-          tg.sendData(JSON.stringify({
-            action: "set_debt_reminder",
-            title: cat,
-            amount: amt,
-            dueDate: dueDate
-          }));
+      for (const tx of state.transactions) {
+        const isCurrentMonth = (tx.date || '').startsWith(currentMonth);
+        const isInsightsMonth = (tx.date || '').startsWith(insightsMonth);
+        if (tx.type === 'income') {
+          totalIncome += tx.amount;
+          if (isCurrentMonth) monthIncome += tx.amount;
+        } else {
+          totalExpense += tx.amount;
+          if (isCurrentMonth) {
+            const key = monthCatTotals[tx.category] !== undefined ? tx.category : 'Boshqa';
+            monthCatTotals[key] += tx.amount;
+          }
+          if (isInsightsMonth) {
+            insightsExpense += tx.amount;
+            const key = insightsCatTotals[tx.category] !== undefined ? tx.category : 'Boshqa';
+            insightsCatTotals[key] += tx.amount;
+          }
         }
       }
 
-      localStorage.setItem('moliya_data_v6', JSON.stringify(records));
-      closeModal();
-      renderAll();
-      if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+      let debtTaken = 0;
+      let debtGiven = 0;
+      const dueSoon = [];
+      const today = todayISO(0);
+      const tomorrow = todayISO(1);
+
+      for (const d of state.debts) {
+        if (d.status !== 'active') continue;
+        if (d.debtType === 'taken') debtTaken += d.amount;
+        else debtGiven += d.amount;
+        if (d.dueDate <= tomorrow) {
+          dueSoon.push({ ...d, isToday: d.dueDate === today, isOverdue: d.dueDate < today });
+        }
+      }
+
+      const mainBalance = totalIncome - totalExpense + state.savings;
+      const monthNet = monthIncome - monthExpense;
+
+      return {
+        mainBalance,
+        monthNet,
+        monthCatTotals,
+        insightsCatTotals,
+        insightsExpense,
+        monthExpense,
+        debtTaken,
+        debtGiven,
+        netDebt: debtGiven - debtTaken,
+        dueSoon
+      };
     }
 
-    function deleteRecord(id) {
-      if (confirm("Ushbu yozuv o'chirilsinmi?")) {
-        records = records.filter(r => r.id !== id);
-        localStorage.setItem('moliya_data_v6', JSON.stringify(records));
-        renderAll();
-        if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('warning');
-      }
+    function renderHeaderUser() {
+      const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+      const fullName = user ? [user.first_name, user.last_name].filter(Boolean).join(' ') : 'Moliya Pro';
+      const initials = fullName.split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase() || 'MP';
+      document.getElementById('userAvatar').textContent = initials;
+      document.getElementById('userNameLabel').textContent = fullName;
+      document.getElementById('cardOwnerName').textContent = fullName;
     }
 
     function renderAll() {
-      let incomeSum = 0;
-      let expenseSum = 0;
-      let debtGiven = 0;
-      let debtTaken = 0;
-      let todayExpense = 0;
+      const m = computeMetrics();
 
-      const todayStr = new Date().toISOString().split('T')[0];
+      // Balance & Delta
+      document.getElementById('totalBalanceDisplay').textContent = state.balanceHidden ? '••••••••' : formatUZS(m.mainBalance);
+      const deltaEl = document.getElementById('monthlyDeltaDisplay');
+      const sign = m.monthNet >= 0 ? '+' : '';
+      deltaEl.className = `text-xs font-medium mt-1.5 flex items-center gap-1 ${m.monthNet >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      deltaEl.innerHTML = `<span>${m.monthNet >= 0 ? '↗' : '↘'}</span><span>${state.balanceHidden ? '••••' : sign + formatUZS(m.monthNet)} bu oy</span>`;
 
-      records.forEach(r => {
-        if (r.type === 'income') {
-          incomeSum += r.amount;
-        } else {
-          expenseSum += r.amount;
-          if (r.dateKey === todayStr) todayExpense += r.amount;
-        }
+      // Cards & Treyd
+      document.getElementById('savingsCardAmount').textContent = state.balanceHidden ? '••••' : Number(state.savings).toLocaleString('ru-RU');
+      document.getElementById('tradeBalanceDisplay').textContent = state.balanceHidden ? '••••••••' : formatUZS(state.tradingBalance || 0);
+      document.getElementById('tradeWithdrawnDisplay').textContent = state.balanceHidden ? '••••' : '+' + formatUZS(state.tradingWithdrawnTotal || 0);
+      document.getElementById('debtCardNet').textContent = state.balanceHidden ? '••••' : (m.netDebt >= 0 ? '+' : '') + Number(m.netDebt).toLocaleString('ru-RU');
 
-        if (r.category.includes('Qarz berdim')) debtGiven += r.amount;
-        if (r.category.includes('Qarz qaytdi')) debtGiven -= r.amount;
-        if (r.category.includes('Qarz oldim')) debtTaken += r.amount;
-        if (r.category.includes('Qarz qaytardim')) debtTaken -= r.amount;
-      });
+      // Home Category Strip
+      document.getElementById('homeTaxiTotal').textContent = formatUZS(m.monthCatTotals.Taksi);
+      document.getElementById('homeBusTotal').textContent = formatUZS(m.monthCatTotals.Avtobus);
+      document.getElementById('homeFoodTotal').textContent = formatUZS(m.monthCatTotals.Ovqat);
 
-      document.getElementById('totalBalanceVal').innerHTML = `${(incomeSum - expenseSum).toLocaleString()} <span>UZS</span>`;
-      document.getElementById('todayExpenseVal').innerText = `-${todayExpense.toLocaleString()} UZS`;
-      document.getElementById('debtGivenTotal').innerText = `${Math.max(0, debtGiven).toLocaleString()} UZS`;
-      document.getElementById('debtTakenTotal').innerText = `${Math.max(0, debtTaken).toLocaleString()} UZS`;
-
-      // Asosiy ekrandagi oxirgi 4 ta amal
-      const recentEl = document.getElementById('recentTxList');
-      if (records.length === 0) {
-        recentEl.innerHTML = `<p style="text-align: center; color: var(--text-dim); font-size: 12px; padding: 12px;">Hozircha amallar yo'q</p>`;
+      // Bell badge & Today Reminder Banner
+      const badge = document.getElementById('bellBadge');
+      const banner = document.getElementById('todayReminderBanner');
+      if (m.dueSoon.length > 0) {
+        badge.textContent = m.dueSoon.length;
+        badge.classList.remove('hidden');
+        const first = m.dueSoon[0];
+        const dayStr = first.isOverdue ? "Muddati o'tgan!" : (first.isToday ? 'Bugun' : 'Ertaga');
+        const actionStr = first.debtType === 'taken'
+          ? `${first.person}ga ${formatUZS(first.amount)} qarz beradigan (qaytaradigan) kuningiz`
+          : `${first.person}dan ${formatUZS(first.amount)} qarz oladigan kuningiz`;
+        document.getElementById('todayReminderText').textContent = `${dayStr}: ${actionStr}.`;
+        banner.classList.remove('hidden');
       } else {
-        recentEl.innerHTML = records.slice(0, 4).map(r => renderRowHTML(r)).join('');
+        badge.classList.add('hidden');
+        banner.classList.add('hidden');
       }
 
-      renderAnalytics();
-      renderDebts();
-      renderDayList();
+      // Recent Activity (Home - top 4)
+      const sortedTx = [...state.transactions].sort((a, b) => (b.date > a.date ? 1 : -1) || b.id - a.id);
+      renderTxList('recentActivityList', sortedTx.slice(0, 4), false);
+
+      // All Activity (Activity Tab)
+      const targetMonth = currentMonthFilter === 'this' ? getMonthPrefix(0) : (currentMonthFilter === 'last' ? getMonthPrefix(-1) : null);
+      const filteredTx = sortedTx.filter(t => {
+        const okCat = currentCatFilter === 'all' || t.category === currentCatFilter;
+        const okMonth = !targetMonth || (t.date || '').startsWith(targetMonth);
+        return okCat && okMonth;
+      });
+      renderTxList('allActivityContainer', filteredTx, true);
+
+      // Debts Tab
+      document.getElementById('debtTakenTotal').textContent = formatUZS(m.debtTaken);
+      document.getElementById('debtGivenTotal').textContent = formatUZS(m.debtGiven);
+      renderDebtsList();
+
+      // Insights Tab
+      renderInsights(m);
+
+      // Profile settings
+      document.getElementById('reminderToggle').checked = state.reminderEnabled;
+      document.getElementById('reminderTimeInput').value = state.reminderTime || '09:00';
+      document.getElementById('savingsInput').value = state.savings;
+
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
     }
 
-    function renderRowHTML(r) {
-      let icon = r.type === 'income' ? '⚡' : '💸';
-      if (r.category.includes('Taksi')) icon = '🚕';
-      else if (r.category.includes('Abet') || r.category.includes('Oziq-ovqat')) icon = '🍽';
-      else if (r.category.includes('Kommunal')) icon = '💡';
-      else if (r.category.includes('Qarz')) icon = '🤝';
-
-      return `
-        <div class="tx-row">
-          <div class="tx-left">
-            <div class="tx-icon-pill">${icon}</div>
-            <div>
-              <div class="tx-name">${r.category}</div>
-              <div class="tx-date">${r.date} ${r.time} ${r.dueDate ? '• ⏰ ' + r.dueDate : ''}</div>
+    function renderTxList(containerId, items, allowDelete) {
+      const el = document.getElementById(containerId);
+      if (!items.length) {
+        el.innerHTML = `<div class="glass-panel rounded-2xl p-4 text-center text-xs text-white/55">Hozircha amallar yo'q</div>`;
+        return;
+      }
+      el.innerHTML = items.map(tx => {
+        const icon = CAT_ICONS[tx.category] || '💳';
+        const isInc = tx.type === 'income';
+        return `
+          <div class="glass-panel rounded-2xl p-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-lg shrink-0">${icon}</div>
+              <div class="min-w-0">
+                <p class="text-xs font-semibold text-white truncate">${tx.category}</p>
+                <p class="text-[11px] text-white/55 truncate">${tx.note || tx.date} • ${tx.date}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-xs font-bold ${isInc ? 'text-emerald-400' : 'text-white'}">${isInc ? '+' : '-'}${formatUZS(tx.amount)}</span>
+              ${allowDelete ? `<button type="button" data-del-tx="${tx.id}" class="text-white/40 hover:text-rose-400 p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
             </div>
           </div>
-          <div class="tx-right">
-            <div class="tx-amt" style="color: ${r.type === 'income' ? 'var(--cyan-neon)' : 'var(--danger)'}">
-              ${r.type === 'income' ? '+' : '-'}${r.amount.toLocaleString()}
-            </div>
-            <button class="btn-icon" onclick="openInput('${r.type}', ${r.id})">✏️</button>
-            <button class="btn-icon btn-del" onclick="deleteRecord(${r.id})">🗑</button>
-          </div>
-        </div>
-      `;
+        `;
+      }).join('');
     }
 
-    function renderAnalytics() {
-      const now = new Date();
-      const currentList = records.filter(r => {
-        if (currentPeriod === 'all') return true;
-        const diffDays = (now.getTime() - (r.timestamp || r.id)) / (1000 * 60 * 60 * 24);
-        if (currentPeriod === 'today') return r.dateKey === now.toISOString().split('T')[0];
-        if (currentPeriod === 'week') return diffDays <= 7;
-        if (currentPeriod === 'month') return diffDays <= 30;
-        return true;
-      });
+    function renderDebtsList() {
+      const container = document.getElementById('debtsListContainer');
+      const today = todayISO(0);
+      const list = state.debts
+        .filter(d => currentDebtFilter === 'all' || d.debtType === currentDebtFilter)
+        .sort((a, b) => (a.status === b.status ? (a.dueDate > b.dueDate ? 1 : -1) : a.status === 'active' ? -1 : 1));
 
-      let expSum = 0;
-      const catStats = {};
-
-      currentList.forEach(r => {
-        if (r.type === 'expense') {
-          expSum += r.amount;
-          catStats[r.category] = (catStats[r.category] || 0) + r.amount;
-        }
-      });
-
-      document.getElementById('periodExpTotal').innerText = `-${expSum.toLocaleString()} UZS`;
-
-      const breakdownBox = document.getElementById('categoryBreakdownList');
-      const catKeys = Object.keys(catStats);
-
-      if (catKeys.length === 0) {
-        breakdownBox.innerHTML = `<p style="text-align: center; color: var(--text-dim); font-size: 12px; padding: 10px;">Xarajatlar yo'q</p>`;
-      } else {
-        catKeys.sort((a, b) => catStats[b] - catStats[a]);
-        breakdownBox.innerHTML = catKeys.map(cat => {
-          const sum = catStats[cat];
-          const pct = expSum > 0 ? Math.round((sum / expSum) * 100) : 0;
-          return `
-            <div class="cat-bar-item">
-              <div class="cat-info-row">
-                <span class="cat-title-text">${cat} <span style="color: var(--text-dim); font-size: 10px;">(${pct}%)</span></span>
-                <span class="cat-amount-text">-${sum.toLocaleString()} UZS</span>
-              </div>
-              <div class="progress-track">
-                <div class="progress-fill" style="width: ${pct}%;"></div>
-              </div>
-            </div>
-          `;
-        }).join('');
+      if (!list.length) {
+        container.innerHTML = `<div class="glass-panel rounded-2xl p-4 text-center text-xs text-white/55">Qarz yozuvlari topilmadi</div>`;
+        return;
       }
 
-      if (chartObj) chartObj.destroy();
-      const canvas = document.getElementById('financeChart');
-      if (canvas) {
-        chartObj = new Chart(canvas.getContext('2d'), {
+      container.innerHTML = list.map(d => {
+        const isTaken = d.debtType === 'taken';
+        const isClosed = d.status === 'closed';
+        const isDueToday = d.status === 'active' && d.dueDate <= today;
+        return `
+          <div class="glass-panel rounded-2xl p-3.5 space-y-2 ${isClosed ? 'opacity-55' : ''}">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${isTaken ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'}">
+                    ${isTaken ? 'Qarz oldim' : 'Qarz berdim'}
+                  </span>
+                  ${isDueToday ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-200">Bugun / Muddat</span>` : ''}
+                  ${isClosed ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/15 text-white/70">Yopilgan</span>` : ''}
+                </div>
+                <p class="text-sm font-bold text-white mt-1.5">${d.person}</p>
+                <p class="text-[11px] text-white/60">Sana: ${d.dueDate} ${d.note ? '• ' + d.note : ''}</p>
+              </div>
+              <p class="text-sm font-bold ${isTaken ? 'text-rose-400' : 'text-emerald-400'}">${formatUZS(d.amount)}</p>
+            </div>
+            ${!isClosed ? `
+              <div class="flex gap-2 pt-1">
+                <button type="button" data-close-debt="${d.id}" class="flex-1 py-1.5 rounded-xl bg-white/10 hover:bg-emerald-500/25 text-[11px] font-semibold text-white transition">
+                  ✅ Yopish
+                </button>
+                <button type="button" data-remind-debt="${d.id}" class="px-3 py-1.5 rounded-xl bg-violet-600/30 hover:bg-violet-600/50 text-[11px] font-semibold text-violet-200 transition">
+                  🔔 Eslatish
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderInsights(m) {
+      const entries = Object.entries(m.insightsCatTotals).sort((a, b) => b[1] - a[1]);
+      const labels = entries.map(e => e[0]);
+      const values = entries.map(e => e[1]);
+      const colors = ['#7c4dff', '#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#64748b'];
+
+      const ctx = document.getElementById('expenseChart');
+      if (expenseChartInstance) {
+        expenseChartInstance.destroy();
+      }
+      if (window.Chart && ctx) {
+        expenseChartInstance = new Chart(ctx, {
           type: 'doughnut',
           data: {
-            labels: catKeys.length ? catKeys : ['Xarajat yo\'q'],
+            labels,
             datasets: [{
-              data: catKeys.length ? Object.values(catStats) : [1],
-              backgroundColor: catKeys.length ? ['#2dd4bf', '#38bdf8', '#0284c7', '#fbbf24', '#fb7185', '#a855f7'] : ['rgba(255,255,255,0.05)'],
+              data: values.some(v => v > 0) ? values : [1],
+              backgroundColor: values.some(v => v > 0) ? colors : ['rgba(255,255,255,0.12)'],
               borderWidth: 0
             }]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            cutout: '72%',
+            cutout: '66%',
             plugins: {
-              legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 10 }, boxWidth: 6 } }
+              legend: {
+                position: 'right',
+                labels: { color: '#e2e8f0', boxWidth: 10, font: { size: 11 } }
+              }
             }
           }
         });
       }
+
+      const listEl = document.getElementById('categoryBreakdownList');
+      const total = m.insightsExpense || 1;
+      listEl.innerHTML = entries.map(([cat, val], idx) => {
+        const pct = m.insightsExpense > 0 ? Math.round((val / total) * 100) : 0;
+        return `
+          <div class="glass-panel rounded-2xl p-3">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-semibold">${CAT_ICONS[cat] || '📦'} ${cat}</span>
+              <span class="font-bold">${formatUZS(val)} <span class="text-white/50 font-normal">(${pct}%)</span></span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+              <div class="h-full rounded-full" style="width: ${pct}%; background: ${colors[idx % colors.length]};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
-    function renderDebts() {
-      const debtList = records.filter(r => r.category.includes('Qarz'));
-      const el = document.getElementById('debtTxList');
-      if (debtList.length === 0) {
-        el.innerHTML = `<p style="text-align: center; color: var(--text-dim); font-size: 12px; padding: 12px;">Qarz yozuvlari yo'q</p>`;
-      } else {
-        el.innerHTML = debtList.map(r => renderRowHTML(r)).join('');
+    function switchTab(tab) {
+      currentTab = tab;
+      ['home', 'debts', 'activity', 'insights', 'profile'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('nav-pill-active', active);
+        btn.classList.toggle('text-white/65', !active);
+      });
+      if (tab === 'insights') {
+        renderInsights(computeMetrics());
       }
     }
 
-    function renderDayList() {
-      const todayStr = new Date().toISOString().split('T')[0];
-      const yestDate = new Date(); yestDate.setDate(yestDate.getDate() - 1);
-      const yesterdayStr = yestDate.toISOString().split('T')[0];
-
-      let filtered = [];
-      if (selectedDayFilter === 'today') filtered = records.filter(r => r.dateKey === todayStr);
-      else if (selectedDayFilter === 'yesterday') filtered = records.filter(r => r.dateKey === yesterdayStr);
-      else if (selectedDayFilter === 'before') filtered = records.filter(r => r.dateKey !== todayStr && r.dateKey !== yesterdayStr);
-      else filtered = records;
-
-      let subTotalExp = 0;
-      filtered.forEach(r => { if (r.type === 'expense') subTotalExp += r.amount; });
-      document.getElementById('daySumPreview').innerText = `Xarajat: -${subTotalExp.toLocaleString()} UZS`;
-
-      const listEl = document.getElementById('dayTxList');
-      if (filtered.length === 0) {
-        listEl.innerHTML = `<p style="text-align: center; color: var(--text-dim); font-size: 12px; padding: 12px;">Ma'lumot topilmadi</p>`;
-      } else {
-        listEl.innerHTML = filtered.map(r => renderRowHTML(r)).join('');
-      }
+    function openModal(mode) {
+      document.getElementById('modalMode').value = mode;
+      const isDebt = mode === 'debt-taken' || mode === 'debt-given';
+      const isIncome = mode === 'income';
+      const isTrade = mode === 'trade-allocate' || mode === 'trade-withdraw';
+      const titles = {
+        expense: "Chiqim qo'shish",
+        income: "Kirim qo'shish",
+        'debt-taken': "Qarz oldim (qaytarish eslatmasi)",
+        'debt-given': "Qarz berdim (olish eslatmasi)",
+        'trade-allocate': "Treyd uchun balans ajratish",
+        'trade-withdraw': "Treyddan pul yechish (foyda)"
+      };
+      document.getElementById('modalTitle').textContent = titles[mode] || "Yangi yozuv";
+      document.getElementById('personFieldWrap').classList.toggle('hidden', !isDebt);
+      document.getElementById('dueDateWrap').classList.toggle('hidden', !isDebt);
+      document.getElementById('categoryFieldWrap').classList.toggle('hidden', isDebt || isIncome || isTrade);
+      document.getElementById('personLabel').textContent = mode === 'debt-taken' ? 'Kimdan qarz oldingiz?' : 'Kimga qarz berdingiz?';
+      document.getElementById('dueDateInput').value = todayISO(0);
+      document.getElementById('amountInput').value = '';
+      document.getElementById('personInput').value = '';
+      document.getElementById('noteInput').value = '';
+      document.getElementById('actionModal').classList.remove('hidden');
     }
 
+    // Event Listeners
+    document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll('[data-open-modal]').forEach(btn => {
+      btn.addEventListener('click', () => openModal(btn.dataset.openModal));
+    });
+
+    document.getElementById('closeModalBtn').addEventListener('click', () => {
+      document.getElementById('actionModal').classList.add('hidden');
+    });
+
+    document.getElementById('toggleBalanceBtn').addEventListener('click', () => {
+      state.balanceHidden = !state.balanceHidden;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('seeAllActivityBtn').addEventListener('click', () => switchTab('activity'));
+    document.getElementById('goToDebtsFromBanner').addEventListener('click', () => switchTab('debts'));
+    document.getElementById('cardDebts').addEventListener('click', () => switchTab('debts'));
+    document.getElementById('cardSavings').addEventListener('click', () => switchTab('profile'));
+
+    document.getElementById('bellBtn').addEventListener('click', () => {
+      const m = computeMetrics();
+      if (m.dueSoon.length > 0) {
+        const d = m.dueSoon[0];
+        const msg = d.debtType === 'taken'
+          ? `Eslatma: Bugun ${d.person}ga ${formatUZS(d.amount)} qarz beradigan kuningiz!`
+          : `Eslatma: Bugun ${d.person}dan ${formatUZS(d.amount)} qarz oladigan kuningiz!`;
+        showToast(msg);
+      } else {
+        showToast("Bugun muddati keladigan qarzlar yo'q.");
+      }
+    });
+
+    document.getElementById('modalForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const mode = document.getElementById('modalMode').value;
+      const amount = parseInt(document.getElementById('amountInput').value, 10);
+      if (!amount || amount <= 0) return;
+      const note = document.getElementById('noteInput').value.trim();
+
+      if (mode === 'expense' || mode === 'income') {
+        const category = mode === 'income' ? 'Kirim' : document.getElementById('categoryInput').value;
+        const tx = { id: Date.now(), type: mode, category, amount, note, date: todayISO(0) };
+        state.transactions.unshift(tx);
+        if (tg && tg.sendData) {
+          try {
+            tg.sendData(JSON.stringify({ action: 'add_tx', tx_type: mode, category, amount, note }));
+          } catch (_) {}
+        }
+        showToast(`${category}: ${formatUZS(amount)} saqlandi.`);
+      } else if (mode === 'trade-allocate') {
+        state.tradingBalance = (state.tradingBalance || 0) + amount;
+        state.transactions.unshift({ id: Date.now(), type: 'expense', category: 'Treydga ajratish', amount, note: note || 'Treyd kapitali', date: todayISO(0) });
+        if (tg && tg.sendData) {
+          try {
+            tg.sendData(JSON.stringify({ action: 'trade_allocate', amount, note }));
+          } catch (_) {}
+        }
+        showToast(`Treyd balansiga ${formatUZS(amount)} ajratildi.`);
+      } else if (mode === 'trade-withdraw') {
+        state.tradingBalance = Math.max(0, (state.tradingBalance || 0) - amount);
+        state.tradingWithdrawnTotal = (state.tradingWithdrawnTotal || 0) + amount;
+        state.transactions.unshift({ id: Date.now(), type: 'income', category: 'Treyddan yechish', amount, note: note || 'Treyd foydasi yechildi', date: todayISO(0) });
+        if (tg && tg.sendData) {
+          try {
+            tg.sendData(JSON.stringify({ action: 'trade_withdraw', amount, note }));
+          } catch (_) {}
+        }
+        showToast(`Treyddan ${formatUZS(amount)} yechib olindi!`);
+      } else {
+        const person = document.getElementById('personInput').value.trim() || "Noma'lum";
+        const dueDate = document.getElementById('dueDateInput').value || todayISO(0);
+        const debtType = mode === 'debt-taken' ? 'taken' : 'given';
+        state.debts.unshift({ id: Date.now(), debtType, person, amount, dueDate, note, status: 'active' });
+        if (tg && tg.sendData) {
+          try {
+            tg.sendData(JSON.stringify({ action: 'add_debt', debt_type: debtType, person, amount, due_date: dueDate, note }));
+          } catch (_) {}
+        }
+        showToast(`Qarz saqlandi! ${dueDate} kuni bot sizga eslatma yuboradi.`);
+      }
+
+      saveState();
+      document.getElementById('actionModal').classList.add('hidden');
+      renderAll();
+    });
+
+    document.querySelectorAll('.debt-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentDebtFilter = btn.dataset.debtFilter;
+        document.querySelectorAll('.debt-filter-btn').forEach(b => {
+          const active = b.dataset.debtFilter === currentDebtFilter;
+          b.className = `debt-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium ${active ? 'bg-violet-600 text-white' : 'glass-panel text-white/75'}`;
+        });
+        renderDebtsList();
+      });
+    });
+
+    document.querySelectorAll('.month-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentMonthFilter = btn.dataset.monthFilter;
+        document.querySelectorAll('.month-filter-btn').forEach(b => {
+          const active = b.dataset.monthFilter === currentMonthFilter;
+          b.className = `month-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium ${active ? 'bg-indigo-600 text-white' : 'glass-panel text-white/75'}`;
+        });
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('.insights-month-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentInsightsMonth = btn.dataset.insightsMonth;
+        document.querySelectorAll('.insights-month-btn').forEach(b => {
+          const active = b.dataset.insightsMonth === currentInsightsMonth;
+          b.className = `insights-month-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold ${active ? 'bg-indigo-600 text-white' : 'glass-panel text-white/75'}`;
+        });
+        renderInsights(computeMetrics());
+      });
+    });
+
+    document.querySelectorAll('.cat-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentCatFilter = btn.dataset.catFilter;
+        document.querySelectorAll('.cat-filter-btn').forEach(b => {
+          const active = b.dataset.catFilter === currentCatFilter;
+          b.className = `cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium shrink-0 ${active ? 'bg-violet-600 text-white' : 'glass-panel text-white/75'}`;
+        });
+        renderAll();
+      });
+    });
+
+    document.getElementById('allActivityContainer').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-del-tx]');
+      if (!btn) return;
+      const id = Number(btn.dataset.delTx);
+      state.transactions = state.transactions.filter(t => t.id !== id);
+      saveState();
+      renderAll();
+      showToast("Amal o'chirildi.");
+    });
+
+    document.getElementById('debtsListContainer').addEventListener('click', (e) => {
+      const closeBtn = e.target.closest('[data-close-debt]');
+      if (closeBtn) {
+        const id = Number(closeBtn.dataset.closeDebt);
+        const item = state.debts.find(d => d.id === id);
+        if (item) item.status = 'closed';
+        saveState();
+        renderAll();
+        showToast("Qarz yopildi!");
+        return;
+      }
+      const remindBtn = e.target.closest('[data-remind-debt]');
+      if (remindBtn) {
+        const id = Number(remindBtn.dataset.remindDebt);
+        const d = state.debts.find(x => x.id === id);
+        if (d) {
+          const msg = d.debtType === 'taken'
+            ? `⏰ Bot eslatmasi: ${d.dueDate} kuni ${d.person}ga ${formatUZS(d.amount)} qarz beradigan kuningiz!`
+            : `⏰ Bot eslatmasi: ${d.dueDate} kuni ${d.person}dan ${formatUZS(d.amount)} qarz oladigan kuningiz!`;
+          showToast(msg);
+        }
+      }
+    });
+
+    document.getElementById('saveSavingsBtn').addEventListener('click', () => {
+      const val = parseInt(document.getElementById('savingsInput').value, 10);
+      if (!isNaN(val) && val >= 0) {
+        state.savings = val;
+        saveState();
+        renderAll();
+        showToast("Jamg'arma balansi yangilandi.");
+      }
+    });
+
+    document.getElementById('reminderToggle').addEventListener('change', (e) => {
+      state.reminderEnabled = e.target.checked;
+      saveState();
+      showToast(state.reminderEnabled ? "Kunlik eslatmalar yoqildi." : "Kunlik eslatmalar o'chirildi.");
+    });
+
+    document.getElementById('reminderTimeInput').addEventListener('change', (e) => {
+      state.reminderTime = e.target.value || '09:00';
+      saveState();
+      showToast(`Eslatma vaqti ${state.reminderTime} ga o'zgartirildi.`);
+    });
+
+    document.getElementById('testNotificationBtn').addEventListener('click', () => {
+      const m = computeMetrics();
+      if (m.dueSoon.length > 0) {
+        const d = m.dueSoon[0];
+        showToast(
+          d.debtType === 'taken'
+            ? `⏰ Eslatma! Bugun ${d.person}ga ${formatUZS(d.amount)} qarz beradigan kuningiz!`
+            : `⏰ Eslatma! Bugun ${d.person}dan ${formatUZS(d.amount)} qarz oladigan kuningiz!`
+        );
+      } else {
+        showToast("⏰ Eslatma namunasi: Bugun Sardorga 450 000 so'm qarz beradigan kuningiz!");
+      }
+    });
+
+    document.getElementById('resetDemoBtn').addEventListener('click', () => {
+      state = createDefaultState();
+      saveState();
+      renderAll();
+      showToast("Demo ma'lumotlar tiklandi.");
+    });
+
+    renderHeaderUser();
     renderAll();
   </script>
 </body>
