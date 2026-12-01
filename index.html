@@ -324,33 +324,71 @@
       </div>
     </section>
 
-    <!-- VIEW: QARZLAR (DEBTS) -->
+    <!-- VIEW: QARZLAR, NASIYA VA IJARA/1FIT -->
     <section id="view-debts" class="hidden space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-lg font-bold">Qarzlar nazorati</h2>
-        <button type="button" data-open-modal="debt-taken" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 transition">
-          + Qarz qo'shish
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-lg font-bold">Qarz, Nasiya va To'lovlar</h2>
+        <button id="addPlanActionBtn" type="button" data-open-modal="debt-taken" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 transition shrink-0">
+          + Qo'shish
         </button>
       </div>
 
-      <div class="grid grid-cols-2 gap-2.5">
-        <div class="glass-panel rounded-2xl p-3.5 border-rose-500/25">
-          <p class="text-[11px] text-white/65">Mening qarzim (oldim)</p>
-          <p id="debtTakenTotal" class="text-base font-bold text-rose-400 mt-1">0 so'm</p>
-        </div>
-        <div class="glass-panel rounded-2xl p-3.5 border-emerald-500/25">
-          <p class="text-[11px] text-white/65">Menga berishadi (berdim)</p>
-          <p id="debtGivenTotal" class="text-base font-bold text-emerald-400 mt-1">0 so'm</p>
-        </div>
+      <!-- Sub-tab switcher -->
+      <div class="grid grid-cols-3 gap-1.5 glass-panel p-1 rounded-2xl">
+        <button type="button" data-obligation-tab="debts" class="obligation-tab-btn py-2 rounded-xl text-xs font-semibold bg-violet-600 text-white transition">🤝 Qarzlar</button>
+        <button type="button" data-obligation-tab="nasiya" class="obligation-tab-btn py-2 rounded-xl text-xs font-semibold text-white/70 transition">🛍️ Nasiya</button>
+        <button type="button" data-obligation-tab="recurring" class="obligation-tab-btn py-2 rounded-xl text-xs font-semibold text-white/70 transition">🏠 Ijara & 1Fit</button>
       </div>
 
-      <div class="flex gap-2 overflow-x-auto no-scrollbar">
-        <button type="button" data-debt-filter="all" class="debt-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-violet-600 text-white">Barchasi</button>
-        <button type="button" data-debt-filter="taken" class="debt-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium glass-panel text-white/75">Qarz oldim</button>
-        <button type="button" data-debt-filter="given" class="debt-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium glass-panel text-white/75">Qarz berdim</button>
+      <!-- Sub-panel: Qarzlar -->
+      <div id="panel-debts" class="space-y-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="glass-panel rounded-2xl p-3.5 border-rose-500/25">
+            <p class="text-[11px] text-white/65">Mening qarzim (oldim)</p>
+            <p id="debtTakenTotal" class="text-base font-bold text-rose-400 mt-1">0 so'm</p>
+          </div>
+          <div class="glass-panel rounded-2xl p-3.5 border-emerald-500/25">
+            <p class="text-[11px] text-white/65">Menga berishadi (berdim)</p>
+            <p id="debtGivenTotal" class="text-base font-bold text-emerald-400 mt-1">0 so'm</p>
+          </div>
+        </div>
+
+        <div class="flex gap-2 overflow-x-auto no-scrollbar">
+          <button type="button" data-debt-filter="all" class="debt-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-violet-600 text-white">Barchasi</button>
+          <button type="button" data-debt-filter="taken" class="debt-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium glass-panel text-white/75">Qarz oldim</button>
+          <button type="button" data-debt-filter="given" class="debt-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium glass-panel text-white/75">Qarz berdim</button>
+        </div>
+
+        <div id="debtsListContainer" class="space-y-2.5"></div>
       </div>
 
-      <div id="debtsListContainer" class="space-y-2.5"></div>
+      <!-- Sub-panel: Nasiya -->
+      <div id="panel-nasiya" class="hidden space-y-3">
+        <div class="glass-panel rounded-2xl p-3.5 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] text-white/65">Qolgan jami nasiya summasi</p>
+            <p id="nasiyaRemainingTotal" class="text-base font-bold text-amber-300 mt-0.5">0 so'm</p>
+          </div>
+          <button type="button" data-open-modal="nasiya-add" class="px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-200 border border-amber-400/30 text-xs font-semibold">
+            + Nasiya qo'shish
+          </button>
+        </div>
+        <div id="nasiyaListContainer" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Sub-panel: Ijara & 1Fit -->
+      <div id="panel-recurring" class="hidden space-y-3">
+        <div class="glass-panel rounded-2xl p-3.5 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] text-white/65">Oylik majburiy to'lovlar (Ijara, 1Fit)</p>
+            <p id="recurringMonthlyTotal" class="text-base font-bold text-cyan-300 mt-0.5">0 so'm</p>
+          </div>
+          <button type="button" data-open-modal="recurring-add" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 text-cyan-200 border border-cyan-400/30 text-xs font-semibold">
+            + To'lov qo'shish
+          </button>
+        </div>
+        <div id="recurringListContainer" class="space-y-2.5"></div>
+      </div>
     </section>
 
     <!-- VIEW: AMALLAR (ACTIVITY) -->
@@ -375,6 +413,9 @@
         <button type="button" data-cat-filter="Ovqat" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium glass-panel text-white/75 shrink-0">🍽️ Ovqat</button>
         <button type="button" data-cat-filter="Bozor" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium glass-panel text-white/75 shrink-0">🛍️ Bozor</button>
         <button type="button" data-cat-filter="Kommunal" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium glass-panel text-white/75 shrink-0">💡 Kommunal</button>
+        <button type="button" data-cat-filter="Uy ijarasi" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium glass-panel text-white/75 shrink-0">🏠 Uy ijarasi</button>
+        <button type="button" data-cat-filter="1Fit" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium glass-panel text-white/75 shrink-0">🏋️ 1Fit</button>
+        <button type="button" data-cat-filter="Nasiya" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium glass-panel text-white/75 shrink-0">🛍️ Nasiya</button>
       </div>
 
       <div id="allActivityContainer" class="space-y-2"></div>
@@ -433,6 +474,22 @@
         </div>
       </div>
 
+      <div class="glass-panel rounded-2xl p-4 space-y-2.5">
+        <div>
+          <p class="text-sm font-semibold">Xotira va Zaxira nusxa (Backup)</p>
+          <p class="text-xs text-white/60">Ma'lumotlar Telegram Cloud va qurilmada saqlanadi</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="exportBackupBtn" type="button" class="py-2 rounded-xl bg-indigo-500/25 border border-indigo-400/30 text-xs font-semibold text-indigo-100">
+            📤 Nusxa olish (JSON)
+          </button>
+          <label class="py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-semibold text-white text-center cursor-pointer">
+            📥 Tiklash (JSON)
+            <input id="importBackupInput" type="file" accept="application/json,.json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
       <div class="glass-panel rounded-2xl p-4 flex items-center justify-between">
         <div>
           <p class="text-sm font-semibold">Barcha hisoblarni 0 ga tushirish</p>
@@ -481,10 +538,35 @@
 
       <form id="modalForm" class="space-y-3">
         <input type="hidden" id="modalMode" value="expense" />
+        <input type="hidden" id="editItemId" value="" />
+
+        <div id="debtTypeWrap" class="hidden">
+          <label class="block text-xs text-white/70 mb-1">Qarz turi</label>
+          <select id="debtTypeSelect" class="w-full bg-[#17152e] border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white outline-none focus:border-violet-400">
+            <option value="taken">🔴 Qarz oldim</option>
+            <option value="given">🟢 Qarz berdim</option>
+          </select>
+        </div>
 
         <div id="personFieldWrap" class="hidden">
           <label class="block text-xs text-white/70 mb-1" id="personLabel">Kim bilan?</label>
           <input id="personInput" type="text" placeholder="Masalan: Sardor" class="w-full bg-white/10 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white outline-none focus:border-violet-400" />
+        </div>
+
+        <div id="nasiyaMonthsWrap" class="hidden grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs text-white/70 mb-1">Jami oylar</label>
+            <input id="totalMonthsInput" type="number" min="1" value="6" class="w-full bg-white/10 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white outline-none focus:border-violet-400" />
+          </div>
+          <div>
+            <label class="block text-xs text-white/70 mb-1">To'langan oylar</label>
+            <input id="paidMonthsInput" type="number" min="0" value="0" class="w-full bg-white/10 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white outline-none focus:border-violet-400" />
+          </div>
+        </div>
+
+        <div id="recurringDayWrap" class="hidden">
+          <label class="block text-xs text-white/70 mb-1">Har oyning nechanchi kuni to'lanadi? (1–28)</label>
+          <input id="recurringDayInput" type="number" min="1" max="28" value="1" class="w-full bg-white/10 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white outline-none focus:border-violet-400" />
         </div>
 
         <div id="categoryFieldWrap">
@@ -494,6 +576,9 @@
             <option value="Avtobus">🚌 Avtobus</option>
             <option value="Ovqat">🍽️ Ovqat</option>
             <option value="Bozor">🛍️ Bozor / Kiyim</option>
+            <option value="Uy ijarasi">🏠 Uy ijarasi</option>
+            <option value="1Fit">🏋️ 1Fit</option>
+            <option value="Nasiya">🛍️ Nasiya</option>
             <option value="Kommunal">💡 Kommunal</option>
             <option value="Boshqa">📦 Boshqa</option>
           </select>
@@ -561,21 +646,59 @@
         reminderEnabled: true,
         reminderTime: '09:00',
         transactions: [],
-        debts: []
+        debts: [],
+        nasiya: [],
+        recurring: []
+      };
+    }
+
+    function normalizeState(obj) {
+      const def = createDefaultState();
+      return {
+        ...def,
+        ...obj,
+        transactions: Array.isArray(obj.transactions) ? obj.transactions : [],
+        debts: Array.isArray(obj.debts) ? obj.debts : [],
+        nasiya: Array.isArray(obj.nasiya) ? obj.nasiya : [],
+        recurring: Array.isArray(obj.recurring) ? obj.recurring : []
       };
     }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) return normalizeState(JSON.parse(raw));
       } catch (_) {}
       return createDefaultState();
     }
 
     function saveState() {
+      const serialized = JSON.stringify(state);
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(STORAGE_KEY, serialized);
+      } catch (_) {}
+      if (tg && tg.CloudStorage && serialized.length < 4000) {
+        try {
+          tg.CloudStorage.setItem(STORAGE_KEY, serialized);
+        } catch (_) {}
+      }
+    }
+
+    if (tg && tg.CloudStorage) {
+      try {
+        tg.CloudStorage.getItem(STORAGE_KEY, (err, val) => {
+          if (!err && val) {
+            try {
+              const cloud = normalizeState(JSON.parse(val));
+              if ((cloud.transactions.length + cloud.debts.length + cloud.nasiya.length + cloud.recurring.length) >
+                  (state.transactions.length + state.debts.length + state.nasiya.length + state.recurring.length)) {
+                state = cloud;
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                renderAll();
+              }
+            } catch (_) {}
+          }
+        });
       } catch (_) {}
     }
 
@@ -597,6 +720,9 @@
       Bozor: '🛍️',
       Kommunal: '💡',
       Oylik: '💼',
+      'Uy ijarasi': '🏠',
+      '1Fit': '🏋️',
+      Nasiya: '🛍️',
       Kirim: '💰',
       'Treydga ajratish': '📈',
       'Treyddan yechish': '💸',
@@ -624,9 +750,9 @@
       let monthIncome = 0;
       let monthExpense = 0;
       let insightsExpense = 0;
-      const monthCatTotals = { Taksi: 0, Avtobus: 0, Ovqat: 0, Bozor: 0, Kommunal: 0, Boshqa: 0 };
-      const insightsCatTotals = { Taksi: 0, Avtobus: 0, Ovqat: 0, Bozor: 0, Kommunal: 0, Boshqa: 0 };
-      const homeChartCatTotals = { Taksi: 0, Avtobus: 0, Ovqat: 0, Bozor: 0, Kommunal: 0, Boshqa: 0 };
+      const monthCatTotals = { Taksi: 0, Avtobus: 0, Ovqat: 0, 'Uy ijarasi': 0, '1Fit': 0, Nasiya: 0, Bozor: 0, Kommunal: 0, Boshqa: 0 };
+      const insightsCatTotals = { Taksi: 0, Avtobus: 0, Ovqat: 0, 'Uy ijarasi': 0, '1Fit': 0, Nasiya: 0, Bozor: 0, Kommunal: 0, Boshqa: 0 };
+      const homeChartCatTotals = { Taksi: 0, Avtobus: 0, Ovqat: 0, 'Uy ijarasi': 0, '1Fit': 0, Nasiya: 0, Bozor: 0, Kommunal: 0, Boshqa: 0 };
       const homeTargetMonth = getMonthPrefix(currentHomeChartMonth === 'last' ? -1 : 0);
 
       for (const tx of state.transactions) {
@@ -749,6 +875,8 @@
       document.getElementById('debtTakenTotal').textContent = formatUZS(m.debtTaken);
       document.getElementById('debtGivenTotal').textContent = formatUZS(m.debtGiven);
       renderDebtsList();
+      renderNasiyaList();
+      renderRecurringList();
 
       // Insights Tab
       renderInsights(m);
@@ -822,19 +950,99 @@
               </div>
               <p class="text-sm font-bold ${isTaken ? 'text-rose-400' : 'text-emerald-400'}">${formatUZS(d.amount)}</p>
             </div>
-            ${!isClosed ? `
-              <div class="flex gap-2 pt-1">
+            <div class="flex gap-2 pt-1">
+              ${!isClosed ? `
                 <button type="button" data-close-debt="${d.id}" class="flex-1 py-1.5 rounded-xl bg-white/10 hover:bg-emerald-500/25 text-[11px] font-semibold text-white transition">
                   ✅ Yopish
                 </button>
+              ` : ''}
+              <button type="button" data-edit-debt="${d.id}" class="px-3 py-1.5 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/40 text-[11px] font-semibold text-indigo-100 transition">
+                ✏️ Tahrirlash
+              </button>
+              ${!isClosed ? `
                 <button type="button" data-remind-debt="${d.id}" class="px-3 py-1.5 rounded-xl bg-violet-600/30 hover:bg-violet-600/50 text-[11px] font-semibold text-violet-200 transition">
-                  🔔 Eslatish
+                  🔔
                 </button>
-              </div>
-            ` : ''}
+              ` : ''}
+              <button type="button" data-del-debt="${d.id}" class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-[11px] font-semibold text-rose-300 transition">
+                🗑️
+              </button>
+            </div>
           </div>
         `;
       }).join('');
+    }
+
+    function renderNasiyaList() {
+      const container = document.getElementById('nasiyaListContainer');
+      const totalEl = document.getElementById('nasiyaRemainingTotal');
+      let remTotal = 0;
+      for (const n of state.nasiya) {
+        const leftMonths = Math.max(0, (n.totalMonths || 1) - (n.paidMonths || 0));
+        remTotal += leftMonths * (n.monthlyAmount || 0);
+      }
+      totalEl.textContent = formatUZS(remTotal);
+
+      if (!state.nasiya.length) {
+        container.innerHTML = `<div class="glass-panel rounded-2xl p-4 text-center text-xs text-white/55">Nasiya xaridlari yo'q</div>`;
+        return;
+      }
+
+      container.innerHTML = state.nasiya.map(n => {
+        const left = Math.max(0, (n.totalMonths || 1) - (n.paidMonths || 0));
+        const pct = Math.min(100, Math.round(((n.paidMonths || 0) / Math.max(1, n.totalMonths || 1)) * 100));
+        return `
+          <div class="glass-panel rounded-2xl p-3.5 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="text-sm font-bold text-white">🛍️ ${n.title}</p>
+                <p class="text-[11px] text-white/60">${n.paidMonths}/${n.totalMonths} oy to'landi • Keyingi sana: ${n.dueDate}</p>
+              </div>
+              <div class="text-right">
+                <p class="text-sm font-bold text-amber-300">${formatUZS(n.monthlyAmount)}/oy</p>
+                <p class="text-[10px] text-white/55">Qoldi: ${formatUZS(left * n.monthlyAmount)}</p>
+              </div>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+              <div class="h-full rounded-full bg-amber-400" style="width: ${pct}%;"></div>
+            </div>
+            <div class="flex gap-2 pt-1">
+              ${left > 0 ? `<button type="button" data-pay-nasiya="${n.id}" class="flex-1 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 text-[11px] font-semibold text-amber-200 transition">💳 1 oy to'lash</button>` : `<span class="flex-1 py-1.5 text-center text-[11px] font-semibold text-emerald-400">✅ To'liq yopilgan</span>`}
+              <button type="button" data-edit-nasiya="${n.id}" class="px-3 py-1.5 rounded-xl bg-indigo-500/25 text-[11px] font-semibold text-indigo-100">✏️ Tahrirlash</button>
+              <button type="button" data-del-nasiya="${n.id}" class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 text-[11px] font-semibold text-rose-300">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderRecurringList() {
+      const container = document.getElementById('recurringListContainer');
+      const totalEl = document.getElementById('recurringMonthlyTotal');
+      const total = state.recurring.reduce((acc, r) => acc + (r.amount || 0), 0);
+      totalEl.textContent = formatUZS(total);
+
+      if (!state.recurring.length) {
+        container.innerHTML = `<div class="glass-panel rounded-2xl p-4 text-center text-xs text-white/55">Uy ijarasi, 1Fit yoki obunalar qo'shilmagan</div>`;
+        return;
+      }
+
+      container.innerHTML = state.recurring.map(r => `
+        <div class="glass-panel rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-sm font-bold text-white">🏠 ${r.title}</p>
+              <p class="text-[11px] text-white/60">Har oyning ${r.dayOfMonth}-kuni • ${r.note || 'Doimiy to\'lov'}</p>
+            </div>
+            <p class="text-sm font-bold text-cyan-300">${formatUZS(r.amount)}</p>
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button type="button" data-pay-recurring="${r.id}" class="flex-1 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 text-[11px] font-semibold text-cyan-200 transition">✅ Bu oy to'ladim</button>
+            <button type="button" data-edit-recurring="${r.id}" class="px-3 py-1.5 rounded-xl bg-indigo-500/25 text-[11px] font-semibold text-indigo-100">✏️ Tahrirlash</button>
+            <button type="button" data-del-recurring="${r.id}" class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 text-[11px] font-semibold text-rose-300">🗑️</button>
+          </div>
+        </div>
+      `).join('');
     }
 
     function renderHomeChart(m) {
@@ -1014,28 +1222,71 @@
       }
     }
 
-    function openModal(mode) {
+    function openModal(mode, editItem = null) {
       document.getElementById('modalMode').value = mode;
-      const isDebt = mode === 'debt-taken' || mode === 'debt-given';
+      document.getElementById('editItemId').value = editItem ? String(editItem.id) : '';
+      const isDebt = mode === 'debt-taken' || mode === 'debt-given' || mode === 'debt-edit';
+      const isNasiya = mode === 'nasiya-add' || mode === 'nasiya-edit';
+      const isRecurring = mode === 'recurring-add' || mode === 'recurring-edit';
       const isIncome = mode === 'income';
       const isTrade = mode === 'trade-allocate' || mode === 'trade-withdraw';
+
       const titles = {
         expense: "Chiqim qo'shish",
         income: "Kirim qo'shish",
         'debt-taken': "Qarz oldim (qaytarish eslatmasi)",
         'debt-given': "Qarz berdim (olish eslatmasi)",
+        'debt-edit': "Qarzni tahrirlash",
+        'nasiya-add': "Nasiya xarid qo'shish",
+        'nasiya-edit': "Nasiyani tahrirlash",
+        'recurring-add': "Doimiy to'lov (Uy ijarasi, 1Fit)",
+        'recurring-edit': "Doimiy to'lovni tahrirlash",
         'trade-allocate': "Treyd uchun balans ajratish",
         'trade-withdraw': "Treyddan pul yechish (foyda)"
       };
+
       document.getElementById('modalTitle').textContent = titles[mode] || "Yangi yozuv";
-      document.getElementById('personFieldWrap').classList.toggle('hidden', !isDebt);
-      document.getElementById('dueDateWrap').classList.toggle('hidden', !isDebt);
-      document.getElementById('categoryFieldWrap').classList.toggle('hidden', isDebt || isIncome || isTrade);
-      document.getElementById('personLabel').textContent = mode === 'debt-taken' ? 'Kimdan qarz oldingiz?' : 'Kimga qarz berdingiz?';
-      document.getElementById('dueDateInput').value = todayISO(0);
-      document.getElementById('amountInput').value = '';
-      document.getElementById('personInput').value = '';
-      document.getElementById('noteInput').value = '';
+      document.getElementById('debtTypeWrap').classList.toggle('hidden', mode !== 'debt-edit');
+      document.getElementById('personFieldWrap').classList.toggle('hidden', !(isDebt || isNasiya || isRecurring));
+      document.getElementById('dueDateWrap').classList.toggle('hidden', !(isDebt || isNasiya));
+      document.getElementById('nasiyaMonthsWrap').classList.toggle('hidden', !isNasiya);
+      document.getElementById('recurringDayWrap').classList.toggle('hidden', !isRecurring);
+      document.getElementById('categoryFieldWrap').classList.toggle('hidden', isDebt || isNasiya || isRecurring || isIncome || isTrade);
+
+      if (isNasiya) {
+        document.getElementById('personLabel').textContent = "Nima sotib oldingiz? (Nomi)";
+        document.getElementById('personInput').placeholder = "Masalan: iPhone 16 Pro";
+      } else if (isRecurring) {
+        document.getElementById('personLabel').textContent = "To'lov nomi (masalan: Uy ijarasi, 1Fit)";
+        document.getElementById('personInput').placeholder = "Masalan: Uy ijarasi yoki 1Fit";
+      } else {
+        document.getElementById('personLabel').textContent = mode === 'debt-taken' ? 'Kimdan qarz oldingiz?' : (mode === 'debt-given' ? 'Kimga qarz berdingiz?' : 'Kim bilan?');
+        document.getElementById('personInput').placeholder = "Masalan: Sardor";
+      }
+
+      if (editItem) {
+        document.getElementById('amountInput').value = editItem.amount || editItem.monthlyAmount || '';
+        document.getElementById('personInput').value = editItem.person || editItem.title || '';
+        document.getElementById('noteInput').value = editItem.note || '';
+        if (mode === 'debt-edit') {
+          document.getElementById('debtTypeSelect').value = editItem.debtType || 'taken';
+          document.getElementById('dueDateInput').value = editItem.dueDate || todayISO(0);
+        } else if (mode === 'nasiya-edit') {
+          document.getElementById('totalMonthsInput').value = editItem.totalMonths || 6;
+          document.getElementById('paidMonthsInput').value = editItem.paidMonths || 0;
+          document.getElementById('dueDateInput').value = editItem.dueDate || todayISO(0);
+        } else if (mode === 'recurring-edit') {
+          document.getElementById('recurringDayInput').value = editItem.dayOfMonth || 1;
+        }
+      } else {
+        document.getElementById('dueDateInput').value = todayISO(0);
+        document.getElementById('amountInput').value = '';
+        document.getElementById('personInput').value = '';
+        document.getElementById('noteInput').value = '';
+        document.getElementById('totalMonthsInput').value = 6;
+        document.getElementById('paidMonthsInput').value = 0;
+        document.getElementById('recurringDayInput').value = 1;
+      }
       document.getElementById('actionModal').classList.remove('hidden');
     }
 
@@ -1110,6 +1361,51 @@
           } catch (_) {}
         }
         showToast(`Treyddan ${formatUZS(amount)} yechib olindi!`);
+      } else if (mode === 'debt-edit') {
+        const editId = Number(document.getElementById('editItemId').value);
+        const target = state.debts.find(d => d.id === editId);
+        if (target) {
+          target.debtType = document.getElementById('debtTypeSelect').value;
+          target.person = document.getElementById('personInput').value.trim() || target.person;
+          target.amount = amount;
+          target.dueDate = document.getElementById('dueDateInput').value || target.dueDate;
+          target.note = note;
+          showToast(`Qarz yangilandi: ${target.person}`);
+        }
+      } else if (mode === 'nasiya-add' || mode === 'nasiya-edit') {
+        const title = document.getElementById('personInput').value.trim() || "Nasiya xarid";
+        const totalMonths = Math.max(1, parseInt(document.getElementById('totalMonthsInput').value, 10) || 6);
+        const paidMonths = Math.max(0, parseInt(document.getElementById('paidMonthsInput').value, 10) || 0);
+        const dueDate = document.getElementById('dueDateInput').value || todayISO(0);
+        if (mode === 'nasiya-edit') {
+          const editId = Number(document.getElementById('editItemId').value);
+          const n = state.nasiya.find(x => x.id === editId);
+          if (n) {
+            n.title = title; n.monthlyAmount = amount; n.totalMonths = totalMonths; n.paidMonths = paidMonths; n.dueDate = dueDate; n.note = note;
+          }
+          showToast(`Nasiya yangilandi: ${title}`);
+        } else {
+          state.nasiya.unshift({ id: Date.now(), title, monthlyAmount: amount, totalMonths, paidMonths, dueDate, note });
+          if (tg && tg.sendData) {
+            try { tg.sendData(JSON.stringify({ action: 'add_nasiya', title, monthly_amount: amount, total_months: totalMonths, due_date: dueDate })); } catch (_) {}
+          }
+          showToast(`Nasiya saqlandi! ${dueDate} kuni eslatma keladi.`);
+        }
+      } else if (mode === 'recurring-add' || mode === 'recurring-edit') {
+        const title = document.getElementById('personInput').value.trim() || "Doimiy to'lov";
+        const dayOfMonth = Math.min(28, Math.max(1, parseInt(document.getElementById('recurringDayInput').value, 10) || 1));
+        if (mode === 'recurring-edit') {
+          const editId = Number(document.getElementById('editItemId').value);
+          const r = state.recurring.find(x => x.id === editId);
+          if (r) { r.title = title; r.amount = amount; r.dayOfMonth = dayOfMonth; r.note = note; }
+          showToast(`To'lov yangilandi: ${title}`);
+        } else {
+          state.recurring.unshift({ id: Date.now(), title, amount, dayOfMonth, note });
+          if (tg && tg.sendData) {
+            try { tg.sendData(JSON.stringify({ action: 'add_recurring', title, amount, day_of_month: dayOfMonth })); } catch (_) {}
+          }
+          showToast(`${title} saqlandi! Har oyning ${dayOfMonth}-kuni eslatiladi.`);
+        }
       } else {
         const person = document.getElementById('personInput').value.trim() || "Noma'lum";
         const dueDate = document.getElementById('dueDateInput').value || todayISO(0);
@@ -1193,6 +1489,106 @@
       showToast("Amal o'chirildi.");
     });
 
+    document.querySelectorAll('.obligation-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.obligationTab;
+        document.querySelectorAll('.obligation-tab-btn').forEach(b => {
+          const active = b.dataset.obligationTab === tab;
+          b.className = `obligation-tab-btn py-2 rounded-xl text-xs font-semibold transition ${active ? 'bg-violet-600 text-white' : 'text-white/70'}`;
+        });
+        document.getElementById('panel-debts').classList.toggle('hidden', tab !== 'debts');
+        document.getElementById('panel-nasiya').classList.toggle('hidden', tab !== 'nasiya');
+        document.getElementById('panel-recurring').classList.toggle('hidden', tab !== 'recurring');
+        const addBtn = document.getElementById('addPlanActionBtn');
+        addBtn.dataset.openModal = tab === 'nasiya' ? 'nasiya-add' : (tab === 'recurring' ? 'recurring-add' : 'debt-taken');
+      });
+    });
+
+    document.getElementById('nasiyaListContainer').addEventListener('click', (e) => {
+      const payBtn = e.target.closest('[data-pay-nasiya]');
+      if (payBtn) {
+        const id = Number(payBtn.dataset.payNasiya);
+        const n = state.nasiya.find(x => x.id === id);
+        if (n && n.paidMonths < n.totalMonths) {
+          n.paidMonths += 1;
+          state.transactions.unshift({ id: Date.now(), type: 'expense', category: 'Nasiya', amount: n.monthlyAmount, note: `${n.title} (${n.paidMonths}/${n.totalMonths})`, date: todayISO(0) });
+          saveState();
+          renderAll();
+          showToast(`${n.title}: ${formatUZS(n.monthlyAmount)} to'landi.`);
+        }
+        return;
+      }
+      const editBtn = e.target.closest('[data-edit-nasiya]');
+      if (editBtn) {
+        const n = state.nasiya.find(x => x.id === Number(editBtn.dataset.editNasiya));
+        if (n) openModal('nasiya-edit', n);
+        return;
+      }
+      const delBtn = e.target.closest('[data-del-nasiya]');
+      if (delBtn) {
+        state.nasiya = state.nasiya.filter(x => x.id !== Number(delBtn.dataset.delNasiya));
+        saveState();
+        renderAll();
+        showToast("Nasiya yozuvi o'chirildi.");
+      }
+    });
+
+    document.getElementById('recurringListContainer').addEventListener('click', (e) => {
+      const payBtn = e.target.closest('[data-pay-recurring]');
+      if (payBtn) {
+        const r = state.recurring.find(x => x.id === Number(payBtn.dataset.payRecurring));
+        if (r) {
+          const cat = r.title.toLowerCase().includes('1fit') ? '1Fit' : (r.title.toLowerCase().includes('ijara') ? 'Uy ijarasi' : 'Boshqa');
+          state.transactions.unshift({ id: Date.now(), type: 'expense', category: cat, amount: r.amount, note: r.title, date: todayISO(0) });
+          saveState();
+          renderAll();
+          showToast(`${r.title}: ${formatUZS(r.amount)} to'lov qayd etildi.`);
+        }
+        return;
+      }
+      const editBtn = e.target.closest('[data-edit-recurring]');
+      if (editBtn) {
+        const r = state.recurring.find(x => x.id === Number(editBtn.dataset.editRecurring));
+        if (r) openModal('recurring-edit', r);
+        return;
+      }
+      const delBtn = e.target.closest('[data-del-recurring]');
+      if (delBtn) {
+        state.recurring = state.recurring.filter(x => x.id !== Number(delBtn.dataset.delRecurring));
+        saveState();
+        renderAll();
+        showToast("Doimiy to'lov o'chirildi.");
+      }
+    });
+
+    document.getElementById('exportBackupBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `umarov-moliya-backup-${todayISO(0)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Zaxira nusxa (JSON) yuklab olindi.");
+    });
+
+    document.getElementById('importBackupInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = normalizeState(JSON.parse(reader.result));
+          saveState();
+          renderAll();
+          showToast("Zaxira nusxa muvaffaqiyatli tiklandi!");
+        } catch (_) {
+          showToast("Fayl formati noto'g'ri.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
     document.getElementById('debtsListContainer').addEventListener('click', (e) => {
       const closeBtn = e.target.closest('[data-close-debt]');
       if (closeBtn) {
@@ -1202,6 +1598,20 @@
         saveState();
         renderAll();
         showToast("Qarz yopildi!");
+        return;
+      }
+      const editBtn = e.target.closest('[data-edit-debt]');
+      if (editBtn) {
+        const d = state.debts.find(x => x.id === Number(editBtn.dataset.editDebt));
+        if (d) openModal('debt-edit', d);
+        return;
+      }
+      const delBtn = e.target.closest('[data-del-debt]');
+      if (delBtn) {
+        state.debts = state.debts.filter(x => x.id !== Number(delBtn.dataset.delDebt));
+        saveState();
+        renderAll();
+        showToast("Qarz o'chirildi.");
         return;
       }
       const remindBtn = e.target.closest('[data-remind-debt]');
